@@ -6,8 +6,8 @@ import { ImageIcon } from "lucide-react";
  * Also used, faded, as the backdrop behind the auth modals.
  */
 export function LandingPage({ interactive = true }: { interactive?: boolean }) {
-  // Sign in / Sign up share one size and shape so the pair matches.
-  const btn = "inline-flex h-9 items-center justify-center rounded-lg border px-3.5 text-[13px] font-medium transition-colors";
+  // Sign in / Join as creator share one size and shape so the pair matches (same as main).
+  const btn = "inline-flex h-10 items-center justify-center rounded-[10px] border px-4 text-[14px] font-medium transition-colors";
   return (
     <div className="min-h-screen bg-white">
       <header className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-10">
@@ -26,13 +26,13 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
                 Sign in
               </Link>
               <Link href="/login" className={`${btn} border-ink bg-ink text-white hover:bg-ink-2`}>
-                Sign up
+                Join as creator
               </Link>
             </>
           ) : (
             <>
               <span className={`${btn} border-line bg-white text-ink`}>Sign in</span>
-              <span className={`${btn} border-ink bg-ink text-white`}>Sign up</span>
+              <span className={`${btn} border-ink bg-ink text-white`}>Join as creator</span>
             </>
           )}
         </div>

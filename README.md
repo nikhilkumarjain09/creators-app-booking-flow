@@ -19,7 +19,7 @@ The layouts are designed for desktop at the Figma frame width (1440px). They wor
 
 | Route | What it shows |
 |---|---|
-| `/` | Lo-fi dummy landing page (as in Figma) → **Sign in / Sign up** |
+| `/` | Lo-fi dummy landing page (as in Figma) → **Sign in / Join as creator** |
 | `/login` | Sign in or sign up modal (email or mobile number, Google/Apple) |
 | `/onboarding/website` | "Here's your website": preview with colour and font customisation |
 | `/bookings` | First-time intro (C0) until availability is saved, then the bookings dashboard |
