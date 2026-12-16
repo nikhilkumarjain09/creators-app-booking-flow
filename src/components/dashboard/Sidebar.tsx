@@ -17,7 +17,7 @@ import {
   Wallet,
   Zap,
 } from "lucide-react";
-import { Avatar, cn } from "@/components/ui";
+import { Avatar, Button, Modal, cn } from "@/components/ui";
 import { useAppState } from "@/lib/store";
 import { signOut } from "@/lib/auth-api";
 import { LogoMark } from "@/components/landing";
@@ -130,7 +130,14 @@ function UserMenu({
   const router = useRouter();
   const [open, setOpen] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  const logOut = async () => {
+    setBusy(true);
+    await Promise.all([signOut(), new Promise((r) => setTimeout(r, 700))]); // keep the loader readable
+    router.replace("/");
+  };
 
   useEffect(() => {
     if (!open) return;
@@ -151,14 +158,9 @@ function UserMenu({
           <div className="my-1 h-px bg-line" />
           <button
             className={cn(item, "text-danger hover:bg-danger-soft")}
-            disabled={busy}
-            onClick={async () => {
-              setBusy(true);
-              await signOut();
-              router.replace("/");
-            }}
+            onClick={() => (setOpen(false), setConfirm(true))}
           >
-            <LogOut className="size-4" /> {busy ? "Logging out…" : "Log out"}
+            <LogOut className="size-4" /> Log out
           </button>
         </div>
       )}
@@ -174,6 +176,24 @@ function UserMenu({
         </span>
         <ChevronsUpDown className="size-4 text-subtle" />
       </button>
+
+      <Modal open={confirm} onClose={() => !busy && setConfirm(false)} className="max-w-[400px] p-6">
+        <span className="grid size-11 place-items-center rounded-full bg-danger-soft text-danger">
+          <LogOut className="size-5" />
+        </span>
+        <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.01em] text-ink">Log out of Creators.app?</h2>
+        <p className="mt-1.5 text-[14px] leading-[21px] text-muted">
+          You&apos;ll need to sign in again to manage your bookings. Your page stays live and fans can still book you.
+        </p>
+        <div className="mt-6 flex gap-2.5">
+          <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => setConfirm(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" className="flex-1" loading={busy} onClick={logOut}>
+            {busy ? "Logging out…" : "Log out"}
+          </Button>
+        </div>
+      </Modal>
     </div>
   );
 }

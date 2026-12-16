@@ -140,8 +140,23 @@ export async function updatePassword(password: string): Promise<Result> {
 }
 
 /** Starts Google OAuth (redirects away). Returns an error only if it couldn't start. */
-export async function signInWithGoogle(): Promise<Result<"redirect" | "demo">> {
+/** Is a social provider switched on in Supabase? (public settings endpoint; assume yes if unreachable) */
+async function providerEnabled(provider: "google" | "apple"): Promise<boolean> {
+  try {
+    const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
+    const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const res = await fetch(`${url}/auth/v1/settings`, { headers: { apikey: key ?? "" } });
+    if (!res.ok) return true;
+    const json = (await res.json()) as { external?: Record<string, boolean> };
+    return json.external?.[provider] !== false;
+  } catch {
+    return true;
+  }
+}
+
+export async function signInWithGoogle(): Promise<Result<"redirect" | "demo" | "unavailable">> {
   if (!supabase) return ok("demo");
+  if (!(await providerEnabled("google"))) return ok("unavailable");
   const { error } = await supabase.auth.signInWithOAuth({
     provider: "google",
     options: { redirectTo: `${origin()}/auth/callback`, queryParams: { prompt: "select_account" } },

@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, us
 
 const noopSubscribe = () => () => {};
 import { createPortal } from "react-dom";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { Spinner } from "./Spinner";
 
 export function cn(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -57,7 +58,7 @@ export function Button({
         className,
       )}
     >
-      {loading && <Loader2 className="size-4 animate-spin-slow" />}
+      {loading && <Spinner size={16} />}
       {children}
     </button>
   );

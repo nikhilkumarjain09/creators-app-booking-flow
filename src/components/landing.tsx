@@ -11,8 +11,10 @@ import {
   Phone,
   Sparkles,
   TrendingUp,
+  Users,
   Video,
 } from "lucide-react";
+import { ScrollLink } from "@/components/public/ScrollLink";
 
 /** Brand mark, same artwork as the tab icon (src/app/icon.svg). */
 export function LogoMark({ size = 28 }: { size?: number }) {
@@ -25,7 +27,12 @@ export function LogoMark({ size = 28 }: { size?: number }) {
   );
 }
 
-const NAV = ["Features", "Bookings", "Memberships", "Pricing"];
+const NAV = [
+  { label: "Features", id: "features" },
+  { label: "Bookings", id: "bookings" },
+  { label: "Memberships", id: "memberships" },
+  { label: "Pricing", id: "pricing" },
+];
 
 /**
  * Marketing landing page. Also rendered, faded, as the backdrop behind
@@ -43,11 +50,17 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
           <span className="text-[17px] font-semibold tracking-[-0.01em] text-ink">Creators.app</span>
         </div>
         <nav className="flex items-center gap-8">
-          {NAV.map((l) => (
-            <span key={l} className="text-[14px] text-muted">
-              {l}
-            </span>
-          ))}
+          {NAV.map((l) =>
+            interactive ? (
+              <ScrollLink key={l.id} to={l.id} className="text-[14px] text-muted transition-colors hover:text-ink">
+                {l.label}
+              </ScrollLink>
+            ) : (
+              <span key={l.id} className="text-[14px] text-muted">
+                {l.label}
+              </span>
+            ),
+          )}
         </nav>
         <div className="flex items-center gap-2.5">
           <Cta href="/login" className={`${btn} border border-line bg-white text-ink hover:bg-soft`}>
@@ -75,7 +88,7 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
           <Cta href="/login" className={`${btn} h-11 gap-2 bg-ink px-5 text-white hover:bg-ink-2`}>
             Start for free <ArrowRight className="size-4" />
           </Cta>
-          <Cta href="/login" className={`${btn} h-11 border border-line px-5 text-ink hover:bg-soft`}>
+          <Cta href="/creator/maya" className={`${btn} h-11 border border-line px-5 text-ink hover:bg-soft`}>
             See a creator page
           </Cta>
         </div>
@@ -103,7 +116,7 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
       </section>
 
       {/* Features */}
-      <section className="mx-auto mt-20 grid max-w-[1080px] grid-cols-3 gap-5 px-10">
+      <section id="features" className="mx-auto mt-20 grid scroll-mt-20 max-w-[1080px] grid-cols-3 gap-5 px-10">
         {[
           {
             icon: Video,
@@ -131,6 +144,10 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
         ))}
       </section>
 
+      <Spotlights />
+
+      <Pricing Cta={Cta} />
+
       {/* Bottom CTA */}
       <section className="mx-auto mb-16 mt-20 max-w-[1080px] px-10">
         <div className="flex items-center justify-between rounded-2xl bg-[#141416] px-10 py-10 text-white">
@@ -147,13 +164,195 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
             <LogoMark size={20} /> © 2026 Creators.app
           </span>
           <span className="flex gap-6">
-            <span>Terms</span>
-            <span>Privacy</span>
-            <span>Help centre</span>
+            <Cta href="/terms" className="transition-colors hover:text-ink">
+              Terms
+            </Cta>
+            <Cta href="/privacy" className="transition-colors hover:text-ink">
+              Privacy
+            </Cta>
+            <Cta href="/help" className="transition-colors hover:text-ink">
+              Help centre
+            </Cta>
           </span>
         </footer>
       </section>
     </div>
+  );
+}
+
+/* Bookings + Memberships spotlights (targets of the header nav) */
+function Spotlights() {
+  const card = "rounded-2xl border border-line bg-white p-5 shadow-[0_20px_40px_-24px_rgba(0,0,0,0.2)]";
+  return (
+    <div className="mx-auto mt-24 max-w-[1080px] space-y-24 px-10">
+      <section id="bookings" className="grid scroll-mt-20 grid-cols-2 items-center gap-14">
+        <SpotlightCopy
+          eyebrow="Bookings"
+          title="Paid calls, on your terms"
+          body="Share your open hours once. Fans and brands pick a slot, pay upfront, and wait for your yes."
+          points={["Set your own prices for video and voice", "Approve or decline every request", "Payment held until you accept"]}
+        />
+        <div className="rounded-2xl bg-[linear-gradient(180deg,#f7f5ff_0%,#f4f4f5_100%)] p-8">
+          <div className={card}>
+            <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Your offerings</p>
+            {[
+              { icon: Video, name: "1:1 video call", meta: "30 min", price: "₹1,500" },
+              { icon: Phone, name: "Voice call", meta: "15 min", price: "₹800" },
+            ].map((o) => (
+              <div key={o.name} className="mt-3 flex items-center justify-between rounded-xl border border-line px-3.5 py-3">
+                <span className="flex items-center gap-2.5 text-[13px] text-ink">
+                  <span className="grid size-8 place-items-center rounded-lg bg-[#f1eeff] text-brand">
+                    <o.icon className="size-4" />
+                  </span>
+                  <span>
+                    <span className="block font-medium">{o.name}</span>
+                    <span className="text-[12px] text-muted">{o.meta}</span>
+                  </span>
+                </span>
+                <span className="text-[14px] font-semibold text-ink">{o.price}</span>
+              </div>
+            ))}
+            <p className="mt-5 text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Thu, 17 Dec</p>
+            <div className="mt-2.5 grid grid-cols-4 gap-2">
+              {["10:00", "11:30", "4:00", "6:30"].map((t, i) => (
+                <span
+                  key={t}
+                  className={`grid h-8 place-items-center rounded-lg border text-[12px] font-medium ${
+                    i === 2 ? "border-ink bg-ink text-white" : "border-line text-ink-2"
+                  }`}
+                >
+                  {t}
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="memberships" className="grid scroll-mt-20 grid-cols-2 items-center gap-14">
+        <div className="rounded-2xl bg-[linear-gradient(180deg,#f7f5ff_0%,#f4f4f5_100%)] p-8">
+          <div className={card}>
+            <div className="flex items-center justify-between">
+              <p className="text-[11px] font-medium uppercase tracking-[0.1em] text-muted">Membership tiers</p>
+              <span className="flex items-center gap-1 text-[12px] text-muted">
+                <Users className="size-3.5" /> 412 members
+              </span>
+            </div>
+            {[
+              { name: "Inner Circle", price: "₹599/mo", perks: "Weekly live class · members-only posts", hot: true },
+              { name: "Supporter", price: "₹199/mo", perks: "Monthly Q&A · early access", hot: false },
+            ].map((t) => (
+              <div
+                key={t.name}
+                className={`mt-3 rounded-xl border px-3.5 py-3 ${t.hot ? "border-brand bg-[#faf9ff]" : "border-line"}`}
+              >
+                <div className="flex items-center justify-between">
+                  <span className="flex items-center gap-2 text-[13px] font-medium text-ink">
+                    <Crown className={`size-3.5 ${t.hot ? "text-brand" : "text-muted"}`} /> {t.name}
+                  </span>
+                  <span className="text-[14px] font-semibold text-ink">{t.price}</span>
+                </div>
+                <p className="mt-1 text-[12px] text-muted">{t.perks}</p>
+              </div>
+            ))}
+            <div className="mt-4 flex items-center justify-between rounded-xl bg-soft px-3.5 py-2.5 text-[12px] text-ink-2">
+              <span>Recurring this month</span>
+              <span className="font-semibold text-ink">₹2,46,788</span>
+            </div>
+          </div>
+        </div>
+        <SpotlightCopy
+          eyebrow="Memberships"
+          title="Recurring income from your biggest fans"
+          body="Create monthly tiers with members-only posts, live sessions and perks. Fans subscribe from your page in two taps."
+          points={["Unlimited tiers and exclusive posts", "Automatic monthly billing via UPI & cards", "See who joined, renewed or churned"]}
+        />
+      </section>
+    </div>
+  );
+}
+
+function SpotlightCopy({ eyebrow, title, body, points }: { eyebrow: string; title: string; body: string; points: string[] }) {
+  return (
+    <div>
+      <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-brand">{eyebrow}</p>
+      <h2 className="mt-3 text-[32px] font-semibold leading-[1.15] tracking-[-0.02em] text-ink">{title}</h2>
+      <p className="mt-3 text-[15px] leading-[24px] text-muted">{body}</p>
+      <ul className="mt-5 space-y-2.5">
+        {points.map((p) => (
+          <li key={p} className="flex items-center gap-2 text-[14px] text-ink-2">
+            <Check className="size-4 text-success" strokeWidth={2.5} /> {p}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+const PLANS = [
+  {
+    name: "Free",
+    price: "₹0",
+    period: "/month",
+    fee: "10% per transaction",
+    blurb: "Everything you need to start earning.",
+    features: ["Creator page & link in bio", "Paid 1:1 calls", "Memberships & exclusive posts", "Payouts in 2 days"],
+    featured: false,
+  },
+  {
+    name: "Pro",
+    price: "₹499",
+    period: "/month",
+    fee: "5% per transaction",
+    blurb: "For creators earning ₹10K+ a month.",
+    features: ["Everything in Free", "AI agent for brand inquiries", "Custom domain & branding", "Priority support"],
+    featured: true,
+  },
+];
+
+function Pricing({ Cta }: { Cta: typeof Link | "span" }) {
+  return (
+    <section id="pricing" className="mx-auto mt-24 max-w-[1080px] scroll-mt-20 px-10 text-center">
+      <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-brand">Pricing</p>
+      <h2 className="mt-3 text-[32px] font-semibold tracking-[-0.02em] text-ink">Free to start. Pay only when you earn.</h2>
+      <p className="mt-3 text-[15px] text-muted">No setup costs, no lock-in. Upgrade when the fee savings beat the plan.</p>
+      <div className="mx-auto mt-10 grid max-w-[760px] grid-cols-2 gap-5 text-left">
+        {PLANS.map((p) => (
+          <div
+            key={p.name}
+            className={`relative flex flex-col rounded-2xl border p-6 ${p.featured ? "border-ink shadow-[0_20px_40px_-24px_rgba(0,0,0,0.3)]" : "border-line"}`}
+          >
+            {p.featured && (
+              <span className="absolute right-5 top-5 rounded-full bg-[#f1eeff] px-2.5 py-0.5 text-[11px] font-medium text-brand">
+                Most popular
+              </span>
+            )}
+            <h3 className="text-[16px] font-semibold text-ink">{p.name}</h3>
+            <p className="mt-1 text-[13px] text-muted">{p.blurb}</p>
+            <p className="mt-5 flex items-baseline gap-1">
+              <span className="text-[36px] font-semibold tracking-[-0.02em] text-ink">{p.price}</span>
+              <span className="text-[14px] text-muted">{p.period}</span>
+            </p>
+            <p className="mt-1 text-[13px] font-medium text-ink-2">+ {p.fee}</p>
+            <ul className="mt-5 flex-1 space-y-2.5 border-t border-line pt-5">
+              {p.features.map((f) => (
+                <li key={f} className="flex items-center gap-2 text-[14px] text-ink-2">
+                  <Check className="size-4 text-success" strokeWidth={2.5} /> {f}
+                </li>
+              ))}
+            </ul>
+            <Cta
+              href="/login"
+              className={`mt-6 inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[14px] font-medium transition-colors ${
+                p.featured ? "bg-ink text-white hover:bg-ink-2" : "border border-line text-ink hover:bg-soft"
+              }`}
+            >
+              {p.featured ? "Start with Pro" : "Start for free"}
+            </Cta>
+          </div>
+        ))}
+      </div>
+    </section>
   );
 }
 

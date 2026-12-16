@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Loader2 } from "lucide-react";
+import { Spinner } from "@/components/Spinner";
 import { afterSignIn } from "@/lib/auth-api";
 import { supabase } from "@/lib/supabase";
 
@@ -37,7 +37,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
   if (!ready)
     return (
       <div className="grid min-h-screen place-items-center">
-        <Loader2 className="size-6 animate-spin-slow text-muted" />
+        <Spinner size={28} className="text-ink" />
       </div>
     );
   return <>{children}</>;
