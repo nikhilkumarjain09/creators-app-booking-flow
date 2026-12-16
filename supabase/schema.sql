@@ -17,6 +17,12 @@ create table if not exists public.profiles (
 
 alter table public.profiles enable row level security;
 
+-- Newer projects don't expose tables to the API roles by default.
+-- Row level security (below) still decides which rows each user can touch.
+grant usage on schema public to anon, authenticated;
+grant select on public.profiles to anon, authenticated;
+grant insert, update on public.profiles to authenticated;
+
 drop policy if exists "Profiles are viewable by everyone" on public.profiles;
 create policy "Profiles are viewable by everyone"
   on public.profiles for select using (true);
