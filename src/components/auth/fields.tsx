@@ -219,19 +219,19 @@ export function AuthBackdrop({ children }: { children: React.ReactNode }) {
     <CloseContext.Provider value={close}>
       {/* Exactly one screen tall: the faded landing never scrolls (only the card area does if it's
           taller than the screen). In normal flow, so it lines up pixel-for-pixel with the real landing. */}
-      <div className="relative h-dvh overflow-hidden">
+      <div className="relative h-dvh overflow-clip">
         <div aria-hidden className="pointer-events-none select-none">
           <LandingPage interactive={false} />
         </div>
         <div
           className={cn(
-            "absolute inset-0 bg-white/55 backdrop-blur-[1.5px]",
+            "absolute inset-0 z-40 bg-white/55 backdrop-blur-[1.5px]",
             closing ? "animate-backdrop-out" : "animate-backdrop-in",
           )}
         />
         <div
           className={cn(
-            "absolute inset-0 flex overflow-y-auto overscroll-contain p-4",
+            "absolute inset-0 z-50 flex overflow-y-auto overscroll-contain p-4",
             closing && "pointer-events-none animate-card-out",
           )}
         >

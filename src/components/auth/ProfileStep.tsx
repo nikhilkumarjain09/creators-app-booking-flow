@@ -68,6 +68,10 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
           className="px-10 pb-10 pt-10"
           onSubmit={async (e) => {
             e.preventDefault();
+            if (!avatar) {
+              setFileError("Add a profile photo so fans can recognise you.");
+              return;
+            }
             if (TAKEN.includes(slug)) {
               setUsernameError(`@${slug} is already taken. Try ${slug}.${first.trim().toLowerCase() || "creator"} or ${slug}${new Date().getFullYear() % 100}.`);
               return;
