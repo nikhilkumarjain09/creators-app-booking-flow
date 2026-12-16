@@ -24,7 +24,7 @@ export function CallNotifications() {
       <div
         key={visible}
         role="status"
-        className="fixed right-6 top-6 z-[60] w-[360px] rounded-[14px] border border-line bg-white p-4 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)] animate-notif-in"
+        className="fixed right-6 top-6 z-30 w-[360px] rounded-[14px] border border-line bg-white p-4 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)] animate-notif-in"
       >
         <div className="flex gap-3">
           <Avatar name="Kabir Singh" size={32} />
