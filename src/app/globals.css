@@ -16,10 +16,10 @@
   --color-brand-hover: #4c2fe6;
   --color-danger: #e5484d;
   --color-danger-soft: #fff1f1;
-  --color-success: #1f9d55;
-  --color-success-soft: #e9f8ef;
-  --color-warn: #c2570c;
-  --color-warn-soft: #fff4e8;
+  --color-success: #2e9260; /* Figma pill green */
+  --color-success-soft: #eafaf0;
+  --color-warn: #b06810; /* Figma pill orange */
+  --color-warn-soft: #fff4e5;
 }
 
 html,
