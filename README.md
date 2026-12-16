@@ -15,6 +15,35 @@ npm run build && npm start   # production build
 
 The layouts are designed for desktop at the Figma frame width (1440px). They work at 1280px and wider.
 
+## Real authentication (Supabase)
+
+The `main` branch has real sign-up and login through [Supabase](https://supabase.com). Without the env vars below, the app falls back to **demo mode**, using the mocked rules in the next section.
+
+| Feature | How it works |
+|---|---|
+| Email + password | `signUp` / `signInWithPassword`. The sign-in screen checks whether the email already has an account (`email_exists` RPC) to choose between the password step and create-account step |
+| Email verification | 6-digit code from the signup email, verified with `verifyOtp` (type `signup`), with resend |
+| Forgot password | `resetPasswordForEmail` → email link → `/auth/reset` to set a new password |
+| Google | `signInWithOAuth` → `/auth/callback`; the profile step is prefilled from the Google name and photo |
+| Phone | `signInWithOtp` / `verifyOtp` (type `sms`). Needs an SMS provider; Supabase test numbers work for free |
+| Profile | `profiles` table (unique username), photo uploaded to the `avatars` storage bucket |
+| Sessions | Dashboard and website pages need a session; the sidebar user menu has **Log out** |
+
+### Setup
+
+1. Create a Supabase project. Copy `.env.example` to `.env.local` and fill in `NEXT_PUBLIC_SUPABASE_URL` and `NEXT_PUBLIC_SUPABASE_ANON_KEY`. Add the same two variables in Vercel → Project → Settings → Environment Variables, then redeploy.
+2. In Supabase → SQL Editor, run [`supabase/schema.sql`](supabase/schema.sql).
+3. In Authentication → URL Configuration:
+   - Set **Site URL** to your deployed URL.
+   - Add `http://localhost:3000/**` and `https://<your-app>.vercel.app/**` to the redirect URLs.
+4. In Authentication → Email Templates → **Confirm signup**, include `{{ .Token }}` so the email shows the 6-digit code.
+5. **Google:**
+   - In Google Cloud Console, create an OAuth client (Web) with the redirect URI `https://<project-ref>.supabase.co/auth/v1/callback`.
+   - Paste its Client ID and Secret into Supabase → Authentication → Providers → Google.
+6. **Phone (optional):**
+   - Turn on Authentication → Providers → Phone and connect an SMS provider (a Twilio trial works).
+   - For free demos, add a test number such as `+919999999999` → `123456`.
+
 ## Walkthrough
 
 | Route | What it shows |
@@ -26,7 +55,7 @@ The layouts are designed for desktop at the Figma frame width (1440px). They wor
 | `/bookings/availability` | Availability & pricing editor |
 | `/home` | Home placeholder (seen behind the call notifications in the design) |
 
-### Demo rules for the login flow
+### Demo rules for the login flow (demo mode only)
 
 | Input | Result |
 |---|---|

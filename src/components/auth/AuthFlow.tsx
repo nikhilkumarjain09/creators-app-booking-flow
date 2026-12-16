@@ -3,11 +3,22 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Smartphone } from "lucide-react";
-import { LandingPage } from "@/components/landing";
 import { Button } from "@/components/ui";
-import { updateProfile } from "@/lib/store";
+import {
+  afterSignIn,
+  checkEmail,
+  resendOtp,
+  sendPasswordReset,
+  sendPhoneOtp,
+  signInWithGoogle,
+  signInWithPassword,
+  signUp,
+  verifyOtp,
+} from "@/lib/auth-api";
+import { supabase } from "@/lib/supabase";
 import {
   AppleIcon,
+  AuthBackdrop,
   AuthCard,
   BackButton,
   EmailChip,
@@ -19,20 +30,9 @@ import {
 } from "./fields";
 import { ProfileStep } from "./ProfileStep";
 
-/* ------------------------------------------------------------------ */
-/* Demo rules (no backend): documented in README                       */
-/* ------------------------------------------------------------------ */
-export const DEMO = {
-  existingEmails: ["aanya@example.com", "demo@creators.app"],
-  password: "password123",
-  otp: "123456",
-};
-
 import type { Step } from "./steps";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
   const router = useRouter();
@@ -42,17 +42,24 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
   const [phone, setPhone] = useState("");
   const [otpTarget, setOtpTarget] = useState<"phone" | "email">("phone");
 
-  const finishAuth = () => setStep("profile");
+  // Where to go after any successful sign-in (password, OTP or Google).
+  const finishAuth = async () => {
+    const next = await afterSignIn();
+    if (next === "profile") setStep("profile");
+    else router.push(next);
+  };
+
+  // Already signed in (e.g. coming back from Google) → skip ahead.
+  useEffect(() => {
+    if (!supabase || initialStep !== "signin") return;
+    supabase.auth.getSession().then(({ data }) => {
+      if (data.session) finishAuth();
+    });
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* faded landing page backdrop */}
-      <div aria-hidden className="pointer-events-none select-none">
-        <LandingPage interactive={false} />
-      </div>
-      <div className="absolute inset-0 bg-white/55 backdrop-blur-[1.5px]" />
-
-      <div className="absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]">
+    <AuthBackdrop>
         {step === "signin" && (
           <SignInStep
             mode={mode}
@@ -61,15 +68,15 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
             setEmail={setEmail}
             phone={phone}
             setPhone={setPhone}
-            onEmailContinue={(e) => {
+            onEmailContinue={(e, exists) => {
               setEmail(e);
-              setStep(DEMO.existingEmails.includes(e.toLowerCase()) ? "password" : "create");
+              setStep(exists ? "password" : "create");
             }}
             onPhoneContinue={() => {
               setOtpTarget("phone");
               setStep("otp");
             }}
-            onSocial={finishAuth}
+            onDemoSocial={finishAuth}
           />
         )}
         {step === "password" && (
@@ -77,7 +84,11 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
             email={email}
             onBack={() => setStep("signin")}
             onForgot={() => setStep("forgot")}
-            onSuccess={() => router.push("/bookings")}
+            onSuccess={finishAuth}
+            onUnconfirmed={() => {
+              setOtpTarget("email");
+              setStep("otp");
+            }}
           />
         )}
         {step === "create" && (
@@ -85,7 +96,6 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
             email={email}
             onBack={() => setStep("signin")}
             onSuccess={() => {
-              updateProfile({ email });
               setOtpTarget("email");
               setStep("otp");
             }}
@@ -93,7 +103,8 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
         )}
         {step === "otp" && (
           <OtpStep
-            target={otpTarget === "phone" ? formatPhone(phone) : email}
+            label={otpTarget === "phone" ? formatPhone(phone) : email}
+            target={otpTarget === "phone" ? { phone } : { email }}
             onBack={() => setStep(otpTarget === "phone" ? "signin" : "create")}
             onSuccess={finishAuth}
           />
@@ -103,8 +114,7 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
         )}
         {step === "inbox" && <InboxStep email={email} onBack={() => setStep("password")} />}
         {step === "profile" && <ProfileStep email={email} onDone={() => router.push("/onboarding/website")} />}
-      </div>
-    </div>
+    </AuthBackdrop>
   );
 }
 
@@ -127,7 +137,7 @@ function SignInStep({
   setPhone,
   onEmailContinue,
   onPhoneContinue,
-  onSocial,
+  onDemoSocial,
 }: {
   mode: "email" | "phone";
   setMode: (m: "email" | "phone") => void;
@@ -135,12 +145,27 @@ function SignInStep({
   setEmail: (v: string) => void;
   phone: string;
   setPhone: (v: string) => void;
-  onEmailContinue: (email: string) => void;
+  onEmailContinue: (email: string, exists: boolean) => void;
   onPhoneContinue: () => void;
-  onSocial: () => void;
+  onDemoSocial: () => void;
 }) {
   const [error, setError] = useState<string | null>(null);
+  const [socialError, setSocialError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [googleLoading, setGoogleLoading] = useState(false);
+
+  const google = async () => {
+    setSocialError(null);
+    setGoogleLoading(true);
+    const res = await signInWithGoogle();
+    if (!res.ok) {
+      setGoogleLoading(false);
+      setSocialError(res.error);
+    } else if (res.data === "demo") {
+      setGoogleLoading(false);
+      onDemoSocial();
+    } // "redirect": browser is leaving for Google
+  };
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -151,8 +176,10 @@ function SignInStep({
         return;
       }
       setLoading(true);
-      await wait(500);
-      onEmailContinue(v);
+      const res = await checkEmail(v);
+      setLoading(false);
+      if (!res.ok) return setError(res.error);
+      onEmailContinue(v, res.data);
     } else {
       const d = phone.replace(/\D/g, "");
       if (d.length < 10) {
@@ -160,7 +187,9 @@ function SignInStep({
         return;
       }
       setLoading(true);
-      await wait(500);
+      const res = await sendPhoneOtp(phone);
+      setLoading(false);
+      if (!res.ok) return setError(res.error);
       onPhoneContinue();
     }
   };
@@ -235,12 +264,18 @@ function SignInStep({
       <div className="h-px bg-line-2" />
 
       <div className="space-y-2.5 px-12 pb-10 pt-6">
-        <Button variant="social" size="lg" className="h-11 w-full" onClick={onSocial}>
-          <GoogleIcon /> Sign in with Google
+        <Button variant="social" size="lg" className="h-11 w-full" onClick={google} loading={googleLoading}>
+          {!googleLoading && <GoogleIcon />} Sign in with Google
         </Button>
-        <Button variant="social" size="lg" className="h-11 w-full" onClick={onSocial}>
+        <Button
+          variant="social"
+          size="lg"
+          className="h-11 w-full"
+          onClick={() => (supabase ? setSocialError("Apple sign-in is coming soon. Use Google or email for now.") : onDemoSocial())}
+        >
           <AppleIcon /> Sign in with Apple
         </Button>
+        {socialError && <FieldError>{socialError}</FieldError>}
       </div>
     </AuthCard>
   );
@@ -255,14 +290,16 @@ function PasswordStep({
   onBack,
   onForgot,
   onSuccess,
+  onUnconfirmed,
 }: {
   email: string;
   onBack: () => void;
   onForgot: () => void;
   onSuccess: () => void;
+  onUnconfirmed: () => void;
 }) {
   const [pw, setPw] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
   return (
@@ -273,10 +310,13 @@ function PasswordStep({
         onSubmit={async (e) => {
           e.preventDefault();
           setLoading(true);
-          await wait(600);
-          setLoading(false);
-          if (pw === DEMO.password) onSuccess();
-          else setError(true);
+          const res = await signInWithPassword(email, pw);
+          if (!res.ok) {
+            setLoading(false);
+            return setError(res.error);
+          }
+          if (res.data === "unconfirmed") onUnconfirmed();
+          else onSuccess();
         }}
       >
         <BackButton onClick={onBack} />
@@ -291,13 +331,13 @@ function PasswordStep({
             autoComplete="current-password"
             placeholder="Enter your password"
             value={pw}
-            error={error}
+            error={!!error}
             onChange={(e) => {
               setPw(e.target.value);
-              setError(false);
+              setError(null);
             }}
           />
-          {error && <FieldError>Incorrect password. Try again or reset it.</FieldError>}
+          {error && <FieldError>{error}</FieldError>}
         </div>
 
         <div className="mt-3 flex justify-end">
@@ -326,7 +366,7 @@ function passwordStrength(pw: string) {
 
 function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () => void; onSuccess: () => void }) {
   const [pw, setPw] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const s = passwordStrength(pw);
 
@@ -338,11 +378,15 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
         onSubmit={async (e) => {
           e.preventDefault();
           if (!s.ok) {
-            setError(true);
+            setError("Password is too weak. Use at least 8 characters with a number or symbol.");
             return;
           }
           setLoading(true);
-          await wait(600);
+          const res = await signUp(email, pw);
+          if (!res.ok) {
+            setLoading(false);
+            return setError(res.error);
+          }
           onSuccess();
         }}
       >
@@ -358,14 +402,14 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
             autoComplete="new-password"
             placeholder="Create password"
             value={pw}
-            error={error}
+            error={!!error}
             onChange={(e) => {
               setPw(e.target.value);
-              setError(false);
+              setError(null);
             }}
           />
           {error ? (
-            <FieldError>Password is too weak. Use at least 8 characters with a number or symbol.</FieldError>
+            <FieldError>{error}</FieldError>
           ) : (
             <p className="mt-2 text-[13px] text-muted">Use 8+ characters with a number or symbol.</p>
           )}
@@ -404,9 +448,19 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
 /* 3e — OTP Verification                                               */
 /* ------------------------------------------------------------------ */
 
-function OtpStep({ target, onBack, onSuccess }: { target: string; onBack: () => void; onSuccess: () => void }) {
+function OtpStep({
+  label,
+  target,
+  onBack,
+  onSuccess,
+}: {
+  label: string;
+  target: { email: string } | { phone: string };
+  onBack: () => void;
+  onSuccess: () => void;
+}) {
   const [code, setCode] = useState("");
-  const [error, setError] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(30);
 
@@ -424,28 +478,30 @@ function OtpStep({ target, onBack, onSuccess }: { target: string; onBack: () => 
         onSubmit={async (e) => {
           e.preventDefault();
           setLoading(true);
-          await wait(600);
-          setLoading(false);
-          if (code === DEMO.otp) onSuccess();
-          else setError(true);
+          const res = await verifyOtp(target, code.replace(/\s/g, ""));
+          if (!res.ok) {
+            setLoading(false);
+            return setError(res.error);
+          }
+          onSuccess();
         }}
       >
         <BackButton onClick={onBack} />
         <h2 className="text-[16px] font-semibold text-ink">Enter verification code</h2>
         <p className="mt-1 text-[14px] text-muted">
-          We sent a 6-digit code to <span className="font-medium text-ink-2">{target}</span>
+          We sent a 6-digit code to <span className="font-medium text-ink-2">{label}</span>
         </p>
 
         <div className="mt-6">
           <OtpInput
             value={code}
-            error={error}
+            error={!!error}
             onChange={(v) => {
               setCode(v);
-              setError(false);
+              setError(null);
             }}
           />
-          {error && <FieldError>That code didn&apos;t match. Check the latest code and try again.</FieldError>}
+          {error && <FieldError>{error}</FieldError>}
         </div>
 
         <p className="mt-5 text-center text-[13px] text-muted">
@@ -455,10 +511,12 @@ function OtpStep({ target, onBack, onSuccess }: { target: string; onBack: () => 
           ) : (
             <button
               type="button"
-              onClick={() => {
+              onClick={async () => {
                 setSeconds(30);
                 setCode("");
-                setError(false);
+                setError(null);
+                const res = await resendOtp(target);
+                if (!res.ok) setError(res.error);
               }}
               className="font-semibold text-ink hover:underline cursor-pointer"
             >
@@ -481,6 +539,7 @@ function OtpStep({ target, onBack, onSuccess }: { target: string; onBack: () => 
 
 function ForgotStep({ email, onBack, onSent }: { email: string; onBack: () => void; onSent: () => void }) {
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
   return (
     <AuthCard className="max-w-[560px]">
       <div className="px-12 pb-10 pt-8">
@@ -494,12 +553,15 @@ function ForgotStep({ email, onBack, onSent }: { email: string; onBack: () => vo
           loading={loading}
           onClick={async () => {
             setLoading(true);
-            await wait(700);
+            const res = await sendPasswordReset(email);
+            setLoading(false);
+            if (!res.ok) return setError(res.error);
             onSent();
           }}
         >
           Send Reset Link
         </Button>
+        {error && <FieldError>{error}</FieldError>}
       </div>
     </AuthCard>
   );
@@ -526,7 +588,13 @@ function InboxStep({ email, onBack }: { email: string; onBack: () => void }) {
           ) : (
             <>
               Didn&apos;t get it?{" "}
-              <button onClick={() => setResent(true)} className="font-semibold text-ink hover:underline cursor-pointer">
+              <button
+                onClick={async () => {
+                  await sendPasswordReset(email);
+                  setResent(true);
+                }}
+                className="font-semibold text-ink hover:underline cursor-pointer"
+              >
                 Resend
               </button>
             </>

@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
@@ -8,7 +9,9 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Gem,
+  Globe,
   Home,
+  LogOut,
   MessageSquare,
   CalendarRange,
   Wallet,
@@ -16,6 +19,7 @@ import {
 } from "lucide-react";
 import { Avatar, cn } from "@/components/ui";
 import { useAppState } from "@/lib/store";
+import { signOut } from "@/lib/auth-api";
 import { useDashboard } from "./DashboardContext";
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; badge?: number };
@@ -105,14 +109,70 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <button className="mt-4 flex items-center gap-2.5 rounded-[10px] border border-line bg-white p-2.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-pointer">
-        <Avatar name={fullName} src={profile.avatar} size={32} dark />
+      <UserMenu name={fullName} email={profile.email} avatar={profile.avatar} onNavigate={navigate} />
+    </aside>
+  );
+}
+
+/* Bottom user card: opens a small menu with "View my page" and "Log out". */
+function UserMenu({
+  name,
+  email,
+  avatar,
+  onNavigate,
+}: {
+  name: string;
+  email: string;
+  avatar: string | null;
+  onNavigate: (href: string) => void;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+
+  const item = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-soft cursor-pointer";
+
+  return (
+    <div ref={ref} className="relative mt-4">
+      {open && (
+        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-[10px] border border-line bg-white p-1 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.18)] animate-pop-in">
+          <button className={item} onClick={() => (setOpen(false), onNavigate("/onboarding/website"))}>
+            <Globe className="size-4 text-muted" /> View my page
+          </button>
+          <div className="my-1 h-px bg-line" />
+          <button
+            className={cn(item, "text-danger hover:bg-danger-soft")}
+            disabled={busy}
+            onClick={async () => {
+              setBusy(true);
+              await signOut();
+              router.replace("/");
+            }}
+          >
+            <LogOut className="size-4" /> {busy ? "Logging out…" : "Log out"}
+          </button>
+        </div>
+      )}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-white p-2.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[#d4d4d8] cursor-pointer"
+      >
+        <Avatar name={name} src={avatar} size={32} dark />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-ink">{fullName}</span>
-          <span className="block truncate text-[11px] text-muted">{profile.email}</span>
+          <span className="block truncate text-[13px] font-medium text-ink">{name}</span>
+          <span className="block truncate text-[11px] text-muted">{email}</span>
         </span>
         <ChevronsUpDown className="size-4 text-subtle" />
       </button>
-    </aside>
+    </div>
   );
 }

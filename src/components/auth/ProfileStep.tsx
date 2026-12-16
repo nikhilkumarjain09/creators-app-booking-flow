@@ -3,13 +3,10 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ImageOff, Minus, Plus } from "lucide-react";
 import { Button, cn } from "@/components/ui";
-import { updateProfile } from "@/lib/store";
+import { loadProfileDraft, saveProfile } from "@/lib/auth-api";
 import { AuthCard, FieldError, TextInput } from "./fields";
 
-const TAKEN = ["maya", "admin", "creators", "aisha", "support"];
 const MAX_BYTES = 5 * 1024 * 1024;
-
-const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
 /* ------------------------------------------------------------------ */
 /* 3f — Profile Completion                                             */
@@ -25,7 +22,19 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploadFailed, setUploadFailed] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
+  const [saveError, setSaveError] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
+
+  // Prefill from the signed-in account (e.g. name and photo from Google).
+  useEffect(() => {
+    loadProfileDraft().then((d) => {
+      if (!d) return;
+      setFirst((v) => v || d.firstName);
+      setLast((v) => v || d.lastName);
+      setUsername((v) => v || d.username);
+      setAvatar((v) => v || d.avatar);
+    });
+  }, []);
 
   const pickFile = () => fileRef.current?.click();
 
@@ -68,13 +77,21 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
           className="px-10 pb-10 pt-10"
           onSubmit={async (e) => {
             e.preventDefault();
-            if (TAKEN.includes(slug)) {
-              setUsernameError(`@${slug} is already taken. Try ${slug}.${first.trim().toLowerCase() || "creator"} or ${slug}${new Date().getFullYear() % 100}.`);
+            setSaveError(null);
+            if (slug.length < 2) {
+              setUsernameError("Usernames need at least 2 characters.");
               return;
             }
             setLoading(true);
-            await wait(600);
-            updateProfile({ ...(email ? { email } : {}), firstName: first.trim(), lastName: last.trim(), username: slug, avatar });
+            const res = await saveProfile({ email, firstName: first.trim(), lastName: last.trim(), username: slug, avatar });
+            if (!res.ok) {
+              setLoading(false);
+              if ("field" in res) {
+                const alt = first.trim().toLowerCase().replace(/[^a-z0-9]/g, "") || "creator";
+                setUsernameError(`@${slug} is already taken. Try ${slug}.${alt} or ${slug}${new Date().getFullYear() % 100}.`);
+              } else setSaveError(res.error);
+              return;
+            }
             onDone();
           }}
         >
@@ -167,6 +184,7 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
           <Button type="submit" variant="brand" size="lg" className="mt-5 w-full" disabled={!complete} loading={loading}>
             Continue
           </Button>
+          {saveError && <FieldError>{saveError}</FieldError>}
         </form>
       </AuthCard>
 
