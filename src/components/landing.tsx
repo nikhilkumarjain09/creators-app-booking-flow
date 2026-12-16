@@ -10,7 +10,9 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
   const btn = "inline-flex h-10 items-center justify-center rounded-[10px] border px-4 text-[14px] font-medium transition-colors";
   return (
     <div className="min-h-screen bg-white">
-      <header className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-10">
+      {/* Pinned header: stays visible while the page scrolls */}
+      <div className="sticky top-0 z-30 border-b border-line/70 bg-white/85 backdrop-blur-md">
+        <header className="mx-auto flex h-[72px] max-w-[1280px] items-center justify-between px-10">
         <div className="h-7 w-[92px] rounded-md bg-[#e4e4e7]" />
         <nav className="flex items-center gap-2">
           {["Product", "Creators", "Pricing", "About"].map((l) => (
@@ -36,7 +38,8 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
             </>
           )}
         </div>
-      </header>
+        </header>
+      </div>
 
       <section className="mx-auto max-w-[1280px] px-10 pt-16 text-center">
         <p className="text-[12px] font-medium uppercase tracking-[0.12em] text-subtle">Placeholder · Eyebrow text</p>
