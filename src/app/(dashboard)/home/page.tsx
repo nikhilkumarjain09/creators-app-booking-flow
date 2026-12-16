@@ -25,6 +25,15 @@ import { INITIAL_REQUESTS, INITIAL_UPCOMING, inr } from "@/lib/bookings-data";
 
 const noop = () => () => {};
 
+/** True once the page has scrolled, to show the pinned header's divider. */
+const subscribeScroll = (cb: () => void) => {
+  window.addEventListener("scroll", cb, { passive: true });
+  return () => window.removeEventListener("scroll", cb);
+};
+function useScrolled() {
+  return useSyncExternalStore(subscribeScroll, () => window.scrollY > 8, () => false);
+}
+
 /** Greeting by local time; prerenders as "Good afternoon". */
 function useGreeting() {
   const h = useSyncExternalStore(noop, () => new Date().getHours(), () => 14);
@@ -42,6 +51,7 @@ export default function HomePage() {
   const profile = useAppState((s) => s.profile);
   const bookingsSetUp = useAppState((s) => s.bookingsSetUp);
   const greeting = useGreeting();
+  const scrolled = useScrolled();
   const { navigate, callPhase, setCallPhase } = useDashboard();
   const toast = useToast();
   const pageUrl = `creators.app/${profile.username || "you"}`;
@@ -73,8 +83,14 @@ export default function HomePage() {
   const next = INITIAL_UPCOMING.find((u) => u.isNext);
 
   return (
-    <div className="px-8 pb-10 pt-9">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+    <div className="px-8 pb-10">
+      {/* Greeting + actions stay pinned while the dashboard scrolls underneath */}
+      <div
+        className={cn(
+          "sticky top-0 z-20 -mx-8 flex flex-wrap items-start justify-between gap-4 border-b bg-white/90 px-8 pb-5 pt-9 backdrop-blur-md transition-colors",
+          scrolled ? "border-line" : "border-transparent",
+        )}
+      >
         <div>
           <h1 className="text-[24px] font-semibold tracking-[-0.015em] text-ink">
             {greeting}, {profile.firstName || "there"}
@@ -92,7 +108,7 @@ export default function HomePage() {
       </div>
 
       {/* Stats */}
-      <div className="mt-7 grid grid-cols-2 gap-3 min-[1200px]:grid-cols-4">
+      <div className="mt-2 grid grid-cols-2 gap-3 min-[1200px]:grid-cols-4">
         {stats.map((s) => (
           <button
             key={s.label}
