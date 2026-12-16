@@ -1,12 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, X } from "lucide-react";
 import { Tooltip, cn } from "@/components/ui";
 import { LandingPage } from "@/components/landing";
 
 export function AuthCard({ children, className }: { children: React.ReactNode; className?: string }) {
+  const close = useContext(CloseContext);
   return (
     <div
       className={cn(
@@ -16,13 +17,14 @@ export function AuthCard({ children, className }: { children: React.ReactNode; c
     >
       <div className="absolute right-4 top-4 z-10">
         <Tooltip label="Close">
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={close}
             aria-label="Close"
-            className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink"
+            className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink"
           >
             <X className="size-[18px]" />
-          </Link>
+          </button>
         </Tooltip>
       </div>
       {children}
@@ -197,14 +199,46 @@ export function AppleIcon() {
 }
 
 /** Faded landing page behind an auth card (same as the /login screen). */
+/** Lets the card's × button play the exit animation before leaving. */
+const CloseContext = createContext<() => void>(() => {});
+
 export function AuthBackdrop({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [closing, setClosing] = useState(false);
+
+  // Have the landing page ready so the close lands instantly after the animation.
+  useEffect(() => {
+    router.prefetch("/");
+    // Page hidden (kept alive by Next) → be visible again when it is shown next time.
+    return () => setClosing(false);
+  }, [router]);
+
+  const close = useCallback(() => {
+    setClosing(true);
+    window.setTimeout(() => router.push("/"), 170);
+  }, [router]);
+
   return (
-    <div className="relative min-h-screen overflow-hidden">
-      <div aria-hidden className="pointer-events-none select-none">
-        <LandingPage interactive={false} />
+    <CloseContext.Provider value={close}>
+      <div className="relative min-h-screen overflow-hidden">
+        <div aria-hidden className="pointer-events-none select-none">
+          <LandingPage interactive={false} />
+        </div>
+        <div
+          className={cn(
+            "absolute inset-0 bg-white/55 backdrop-blur-[1.5px]",
+            closing ? "animate-backdrop-out" : "animate-backdrop-in",
+          )}
+        />
+        <div
+          className={cn(
+            "absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]",
+            closing && "pointer-events-none animate-card-out",
+          )}
+        >
+          {children}
+        </div>
       </div>
-      <div className="absolute inset-0 bg-white/55 backdrop-blur-[1.5px]" />
-      <div className="absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]">{children}</div>
-    </div>
+    </CloseContext.Provider>
   );
 }

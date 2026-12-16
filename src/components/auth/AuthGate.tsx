@@ -22,7 +22,7 @@ export function AuthGate({ children }: { children: React.ReactNode }) {
       if (!data.session) return router.replace("/login");
       const next = await afterSignIn();
       if (!alive) return;
-      if (next === "profile") router.replace("/login?step=profile");
+      if (next === "profile") router.replace("/login/profile");
       else setReady(true);
     });
     const { data: sub } = supabase.auth.onAuthStateChange((event) => {

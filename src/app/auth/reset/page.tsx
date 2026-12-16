@@ -85,7 +85,7 @@ export default function ResetPasswordPage() {
                   return setError(res.error);
                 }
                 const next = await afterSignIn();
-                router.replace(next === "profile" ? "/login?step=profile" : next);
+                router.replace(next === "profile" ? "/login/profile" : next);
               }}
             >
               <h1 className="text-[16px] font-semibold text-ink">Set a new password</h1>

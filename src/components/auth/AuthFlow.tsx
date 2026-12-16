@@ -31,11 +31,21 @@ import {
 } from "./fields";
 import { ProfileStep } from "./ProfileStep";
 
-import type { Step } from "./steps";
+import { STEPS, type Step } from "./steps";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
+/**
+ * Next keeps a left page alive in the background, so without this the flow would reopen
+ * where it was closed (wrong step, mid-exit animation). Hiding runs effect cleanup → fresh key.
+ */
 export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((v) => v + 1), []);
+  return <AuthFlowSteps key={visit} initialStep={initialStep} />;
+}
+
+function AuthFlowSteps({ initialStep }: { initialStep: Step }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialStep);
   const [mode, setMode] = useState<"email" | "phone">("email");
@@ -52,7 +62,14 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
 
   // Already signed in (e.g. coming back from Google) → skip ahead.
   useEffect(() => {
-    if (!supabase || initialStep !== "signin") return;
+    if (initialStep !== "signin") return;
+    // Old-style /login?step=profile links → /login/profile
+    const legacy = new URLSearchParams(window.location.search).get("step");
+    if (legacy && legacy !== "signin" && STEPS.includes(legacy as Step)) {
+      router.replace(`/login/${legacy}`);
+      return;
+    }
+    if (!supabase) return;
     supabase.auth.getSession().then(({ data }) => {
       if (data.session) finishAuth();
     });

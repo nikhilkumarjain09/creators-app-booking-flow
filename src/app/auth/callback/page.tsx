@@ -33,7 +33,7 @@ export default function AuthCallbackPage() {
       if (done) return;
       done = true;
       const next = await afterSignIn();
-      router.replace(next === "profile" ? "/login?step=profile" : next);
+      router.replace(next === "profile" ? "/login/profile" : next);
     };
     const tokenHash = params.get("token_hash");
     const type = params.get("type");
