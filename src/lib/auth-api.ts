@@ -38,6 +38,9 @@ const SLOW = "This is taking longer than usual. Check your inbox — the email m
 /** Length of the email verification code (Supabase → Auth → Email → OTP length). */
 export const EMAIL_OTP_LENGTH = Number(process.env.NEXT_PUBLIC_EMAIL_OTP_LENGTH) || 6;
 
+/** Supabase test phone number (no SMS is sent; this code always works). Keep in sync with README. */
+export const TEST_PHONE = { display: "+91 98765 43210", code: "123456" };
+
 export const toE164 = (phone: string) => "+91" + phone.replace(/\D/g, "").slice(-10);
 
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
@@ -91,7 +94,8 @@ export async function sendPhoneOtp(phone: string): Promise<Result> {
     return ok(undefined);
   }
   const { error } = await supabase.auth.signInWithOtp({ phone: toE164(phone) });
-  if (error) return fail(authErrorMessage(error.message));
+  // SMS provider couldn't deliver (trial limits, unverified number, outage…): point to the test number.
+  if (error) return fail(`We couldn't send a code to this number right now. Try the test number ${TEST_PHONE.display} with code ${TEST_PHONE.code}, or use email instead.`);
   return ok(undefined);
 }
 

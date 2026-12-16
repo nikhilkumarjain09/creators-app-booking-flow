@@ -78,6 +78,10 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
           onSubmit={async (e) => {
             e.preventDefault();
             setSaveError(null);
+            if (!avatar) {
+              setFileError("Add a profile photo so fans can recognise you.");
+              return;
+            }
             if (slug.length < 2) {
               setUsernameError("Usernames need at least 2 characters.");
               return;

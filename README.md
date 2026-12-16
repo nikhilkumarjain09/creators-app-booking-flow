@@ -12,7 +12,17 @@ Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind
 2. Complete your profile (photo upload and crop), pick a look for your website, then open **Bookings**.
 3. Click **Set up bookings**, change any hour and **Save availability** to unlock the bookings dashboard.
 
+**Signing in with a phone number:** choose **Use Mobile Number** and enter your number; a 6-digit code is sent by SMS (Vonage). If the SMS doesn't arrive (SMS trial accounts can only reach some numbers), use the test number instead. No SMS is sent for it and the code always works:
+
+| Test phone number | Code |
+|---|---|
+| `+91 98765 43210` | `123456` |
+
 Bookings data (requests, upcoming calls, earnings) is sample data on the client. Accounts, profiles and photos are real and stored in Supabase.
+
+### Screenshots
+
+Every Figma screen, captured from the product for side-by-side comparison, is in [`screenshots/`](screenshots/README.md).
 
 ### Branches
 

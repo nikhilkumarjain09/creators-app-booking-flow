@@ -291,7 +291,7 @@ function SignInStep({
             id="identity"
             type="email"
             autoComplete="email"
-            placeholder="Enter your email"
+            placeholder="you@email.com"
             value={email}
             error={!!error}
             onChange={(e) => {
