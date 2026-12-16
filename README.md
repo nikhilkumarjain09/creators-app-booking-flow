@@ -2,8 +2,24 @@
 
 Frontend implementation of the **Creator Registration & Login** and **Bookings** flows from the assignment Figma file.
 
-Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, Geist font and `lucide-react` icons.
-There is no backend: all data is mocked on the client and the demo state (profile, whether bookings are set up, website theme) is kept in `localStorage`.
+**Live app:** https://creators-app-booking-flow.vercel.app
+
+Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, Geist font and `lucide-react` icons. Authentication uses **Supabase**.
+
+### Trying the live app
+
+1. Open the live app and click **Join as creator**. Sign up with any email address you can open: a 6-digit code is emailed to you.
+2. Complete your profile (photo upload and crop), pick a look for your website, then open **Bookings**.
+3. Click **Set up bookings**, change any hour and **Save availability** to unlock the bookings dashboard.
+
+Bookings data (requests, upcoming calls, earnings) is sample data on the client. Accounts, profiles and photos are real and stored in Supabase.
+
+### Branches
+
+| Branch | What it is |
+|---|---|
+| `main` | Real creator landing page and real Supabase auth (deployed above) |
+| `preview` | The same screens with the lo-fi landing page exactly as in Figma, and mocked auth |
 
 ## Run locally
 
