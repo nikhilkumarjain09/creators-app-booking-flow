@@ -2,7 +2,7 @@
 
 import { useEffect } from "react";
 import { CalendarDays, Check, Clock, CreditCard, Video, Phone } from "lucide-react";
-import { Avatar, Button, CloseButton, Portal } from "@/components/ui";
+import { Avatar, Button, CloseButton, Portal, useScrollLock } from "@/components/ui";
 import { inr, type BookingRequest } from "@/lib/bookings-data";
 
 function Row({ icon, label, children }: { icon: React.ReactNode; label: string; children: React.ReactNode }) {
@@ -35,6 +35,7 @@ export function RequestPanel({
     return () => window.removeEventListener("keydown", onKey);
   }, [onClose]);
 
+  useScrollLock();
   const first = r.name.split(" ")[0];
 
   return (
