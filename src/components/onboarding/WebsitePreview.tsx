@@ -51,7 +51,7 @@ export function WebsitePreview() {
           <p className="mt-1 text-[14px] text-muted">Preview and customize the look — you can always change this later.</p>
         </header>
 
-        <div className="mt-7 grid grid-cols-[minmax(0,1fr)_512px] gap-6">
+        <div className="mt-7 grid grid-cols-1 gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_420px] min-[1400px]:grid-cols-[minmax(0,1fr)_512px]">
           {/* Browser mock */}
           <div className="overflow-hidden rounded-2xl border border-line bg-[#f7f7f8] shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
             <div className="flex h-11 items-center gap-3 border-b border-line px-4">
@@ -68,7 +68,7 @@ export function WebsitePreview() {
           </div>
 
           {/* Customize panel */}
-          <div className="flex flex-col gap-4">
+          <div className="grid grid-cols-2 items-start gap-4 min-[1200px]:flex min-[1200px]:flex-col">
             <section className="rounded-2xl border border-line p-6">
               <h2 className="text-[18px] font-semibold text-ink">Make it yours</h2>
               <p className="mt-1.5 text-[14px] text-muted">Pick a look for your site. You can change this anytime.</p>

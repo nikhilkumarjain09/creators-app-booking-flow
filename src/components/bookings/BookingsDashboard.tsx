@@ -89,7 +89,7 @@ export function BookingsDashboard() {
       </div>
 
       {/* stats */}
-      <div className="mt-6 grid grid-cols-4 gap-4 border-b border-line pb-6">
+      <div className="mt-6 grid grid-cols-2 gap-4 border-b border-line pb-6 min-[1200px]:grid-cols-4">
         {[
           { label: "Total live streams", icon: Radio },
           { label: "Total video calls", icon: Video },
@@ -111,7 +111,7 @@ export function BookingsDashboard() {
         ))}
       </div>
 
-      <div className="mt-6 grid grid-cols-[minmax(0,1fr)_340px] gap-6">
+      <div className="mt-6 grid grid-cols-1 gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_340px]">
         <div>
           <div className="flex justify-end">
             <button className="flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink cursor-pointer">
@@ -156,8 +156,8 @@ export function BookingsDashboard() {
           )}
         </div>
 
-        {/* right column */}
-        <div className="space-y-3">
+        {/* right column (shown first on narrower screens) */}
+        <div className="order-first grid grid-cols-2 items-start gap-3 min-[1200px]:order-none min-[1200px]:block min-[1200px]:space-y-3">
           <NextCallCard hasNext={upcoming.some((u) => u.isNext)} />
           <button className="flex w-full items-center gap-3 rounded-[12px] border border-line bg-white p-3.5 text-left hover:bg-[#fafafa] cursor-pointer">
             <Sparkles className="size-4 shrink-0 text-ink-2" />

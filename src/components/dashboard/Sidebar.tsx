@@ -54,7 +54,7 @@ export function Sidebar() {
   const fullName = `${profile.firstName} ${profile.lastName}`.trim() || "Creator";
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[272px] shrink-0 flex-col border-r border-line bg-[#f9f9fa] px-5 pb-5 pt-6">
+    <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-line bg-[#f9f9fa] px-4 pb-5 pt-6 min-[1280px]:w-[272px] min-[1280px]:px-5">
       <button onClick={() => navigate("/home")} className="flex items-center gap-2.5 px-1 cursor-pointer">
         <span className="size-6 rounded-[6px] bg-ink" />
         <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">Creators.app</span>
