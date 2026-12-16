@@ -68,24 +68,17 @@ export function Button({
 /* ------------------------------------------------------------------ */
 
 /**
- * Stops the page behind an open modal/panel from scrolling. Ref-counted so stacked
- * modals work; pads the body by the scrollbar width so nothing shifts sideways.
+ * Stops the page behind an open modal/panel from scrolling. Ref-counted so stacked modals
+ * work. No width jump: globals.css keeps the scrollbar's space reserved (scrollbar-gutter).
  */
 let scrollLocks = 0;
 export function useScrollLock(active = true) {
   useEffect(() => {
     if (!active) return;
     const html = document.documentElement;
-    if (scrollLocks++ === 0) {
-      const gap = window.innerWidth - html.clientWidth;
-      html.style.overflow = "hidden";
-      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
-    }
+    if (scrollLocks++ === 0) html.style.overflow = "hidden";
     return () => {
-      if (--scrollLocks === 0) {
-        html.style.overflow = "";
-        document.body.style.paddingRight = "";
-      }
+      if (--scrollLocks === 0) html.style.overflow = "";
     };
   }, [active]);
 }

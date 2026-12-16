@@ -28,6 +28,12 @@ body {
   color: var(--color-ink);
 }
 
+/* Always reserve the scrollbar's space so pages/modals that don't scroll
+   (login, an open dialog) don't make the layout jump sideways. */
+html {
+  scrollbar-gutter: stable;
+}
+
 body {
   font-family: var(--font-sans);
   font-feature-settings: "ss01", "cv11";
