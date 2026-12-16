@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { DM_Sans, Figtree, Urbanist } from "next/font/google";
 import {
@@ -42,6 +43,18 @@ export function WebsitePreview() {
   const font = FONTS.find((f) => f.id === theme.font)?.css ?? FONTS[0].css;
 
   const setTheme = (patch: Partial<typeof theme>) => setState((s) => ({ theme: { ...s.theme, ...patch } }));
+  const [leaving, setLeaving] = useState<"complete" | "skip" | null>(null);
+
+  // Warm up the dashboard so the jump is instant once a button is pressed.
+  useEffect(() => {
+    router.prefetch("/bookings");
+  }, [router]);
+
+  const go = (which: "complete" | "skip") => {
+    if (leaving) return;
+    setLeaving(which);
+    router.push("/bookings");
+  };
 
   return (
     <div className={cn("min-h-screen bg-white", figtree.variable, dmSans.variable, urbanist.variable)}>
@@ -124,11 +137,11 @@ export function WebsitePreview() {
         </div>
 
         <div className="mt-6 flex gap-3">
-          <Button variant="brand" size="lg" onClick={() => router.push("/bookings")}>
-            Complete Building the Website
+          <Button variant="brand" size="lg" loading={leaving === "complete"} disabled={leaving === "skip"} onClick={() => go("complete")}>
+            {leaving === "complete" ? "Saving your website…" : "Complete Building the Website"}
           </Button>
-          <Button variant="secondary" size="lg" onClick={() => router.push("/bookings")}>
-            Skip to Dashboard
+          <Button variant="secondary" size="lg" loading={leaving === "skip"} disabled={leaving === "complete"} onClick={() => go("skip")}>
+            {leaving === "skip" ? "Opening dashboard…" : "Skip to Dashboard"}
           </Button>
         </div>
       </div>

@@ -2,8 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import { Mail, Smartphone } from "lucide-react";
-import { Button } from "@/components/ui";
+import { Clock3, Link2, Mail, ShieldCheck, Smartphone } from "lucide-react";
+import { Button, CloseButton, Modal } from "@/components/ui";
 import { updateProfile } from "@/lib/store";
 import {
   AppleIcon,
@@ -118,8 +118,23 @@ function AuthFlowSteps({ initialStep }: { initialStep: Step }) {
   );
 }
 
+/** The 10 national digits of an Indian mobile number typed as "98765…", "+91 98765…" or "091…". */
+function mobileDigits(v: string) {
+  let d = v.replace(/\D/g, "");
+  if (v.trim().startsWith("+91") || (d.length > 10 && d.startsWith("91")))
+    d = d.slice(2);
+  return d.replace(/^0+/, "").slice(0, 10);
+}
+
+/** Live input formatting → "+91 98765 43210" (empty stays empty so the placeholder shows). */
+function formatIndianMobile(v: string) {
+  const d = mobileDigits(v);
+  if (!d) return "";
+  return `+91 ${d.slice(0, 5)}${d.length > 5 ? " " + d.slice(5) : ""}`;
+}
+
 function formatPhone(p: string) {
-  const d = p.replace(/\D/g, "");
+  const d = mobileDigits(p);
   if (d.length === 10) return `+91 ${d.slice(0, 5)} ${d.slice(5)}`;
   return p.trim() || "+91 98765 43210";
 }
@@ -151,6 +166,7 @@ function SignInStep({
 }) {
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+  const [soonProvider, setSoonProvider] = useState<"apple" | "google" | null>(null);
 
   const submit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -164,7 +180,7 @@ function SignInStep({
       await wait(500);
       onEmailContinue(v);
     } else {
-      const d = phone.replace(/\D/g, "");
+      const d = mobileDigits(phone);
       if (d.length < 10) {
         setError("Please enter a valid 10-digit mobile number.");
         return;
@@ -188,7 +204,7 @@ function SignInStep({
 
         <div className="mt-9 mb-2.5 flex items-center justify-between">
           <label htmlFor="identity" className="text-[14px] font-medium text-ink-2">
-            {mode === "email" ? "Email" : "Mobile Number"}
+            {mode === "email" ? "Email" : "Mobile number"}
           </label>
           <button
             type="button"
@@ -217,23 +233,19 @@ function SignInStep({
             }}
           />
         ) : (
-          <div className="flex gap-2">
-            <span className="grid h-14 w-[76px] shrink-0 place-items-center rounded-[10px] border border-line text-[15px] text-ink-2">
-              +91
-            </span>
-            <TextInput
-              id="identity"
-              inputMode="tel"
-              autoComplete="tel-national"
-              placeholder="98765 43210"
-              value={phone}
-              error={!!error}
-              onChange={(e) => {
-                setPhone(e.target.value.replace(/[^\d ]/g, "").slice(0, 11));
-                setError(null);
-              }}
-            />
-          </div>
+          <TextInput
+            id="identity"
+            type="tel"
+            inputMode="tel"
+            autoComplete="tel"
+            placeholder="+91 00000 00000"
+            value={phone}
+            error={!!error}
+            onChange={(e) => {
+              setPhone(formatIndianMobile(e.target.value));
+              setError(null);
+            }}
+          />
         )}
         {error && <FieldError>{error}</FieldError>}
 
@@ -242,16 +254,28 @@ function SignInStep({
         </Button>
       </form>
 
-      <div className="h-px bg-line-2" />
-
-      <div className="space-y-2.5 px-12 pb-10 pt-6">
-        <Button variant="social" size="lg" className="h-11 w-full" onClick={onSocial}>
-          <GoogleIcon /> Sign in with Google
-        </Button>
-        <Button variant="social" size="lg" className="h-11 w-full" onClick={onSocial}>
-          <AppleIcon /> Sign in with Apple
-        </Button>
-      </div>
+      {mode === "email" && (
+        <>
+          <div className="h-px bg-line-2" />
+          <div className="space-y-2.5 px-12 pb-10 pt-6">
+            <Button variant="social" size="lg" className="h-11 w-full" onClick={onSocial}>
+              <GoogleIcon /> Sign in with Google
+            </Button>
+            <Button variant="social" size="lg" className="h-11 w-full" onClick={() => setSoonProvider("apple")}>
+              <AppleIcon /> Sign in with Apple
+            </Button>
+          </div>
+        </>
+      )}
+      <ProviderComingSoonModal
+        provider={soonProvider}
+        onClose={() => setSoonProvider(null)}
+        onUseEmail={() => {
+          setSoonProvider(null);
+          setMode("email");
+          requestAnimationFrame(() => document.querySelector<HTMLInputElement>('input[type="email"]')?.focus());
+        }}
+      />
     </AuthCard>
   );
 }
@@ -497,7 +521,7 @@ function ForgotStep({ email, onBack, onSent }: { email: string; onBack: () => vo
         <BackButton onClick={onBack} />
         <EmailChip email={email} onEdit={onBack} />
         <h2 className="mt-7 text-[16px] font-semibold text-ink">Reset your password</h2>
-        <p className="mt-1 text-[14px] text-muted">We&apos;ll email you a link to reset it.</p>
+        <p className="mt-1 text-[14px] text-muted">We&apos;ll send a reset link to the email above.</p>
         <Button
           size="lg"
           className="mt-6 w-full"
@@ -517,32 +541,125 @@ function ForgotStep({ email, onBack, onSent }: { email: string; onBack: () => vo
 
 function InboxStep({ email, onBack }: { email: string; onBack: () => void }) {
   const [resent, setResent] = useState(false);
+  const [resending, setResending] = useState(false);
   return (
     <AuthCard className="max-w-[560px]">
       <div className="px-12 pb-10 pt-8">
         <BackButton onClick={onBack} />
         <EmailChip email={email} onEdit={onBack} />
-        <h2 className="mt-7 text-[16px] font-semibold text-ink">Check your inbox</h2>
+        <h2 className="mt-7 text-[16px] font-semibold text-ink">
+          Check your inbox
+        </h2>
         <p className="mt-1 text-[14px] leading-6 text-muted">
-          We&apos;ve sent a password reset link to <span className="font-medium text-ink-2">{email}</span>. It
-          expires in 30 minutes.
+          We&apos;ve sent a password reset link to {email}
         </p>
         <Button size="lg" className="mt-6 w-full" onClick={onBack}>
-          Back to Log in
+          Back to Log In
         </Button>
-        <p className="mt-4 text-center text-[13px] text-muted">
+        <p className="mt-4 text-left text-[13px] text-muted">
           {resent ? (
             "Link resent. Check your spam folder too."
           ) : (
             <>
               Didn&apos;t get it?{" "}
-              <button onClick={() => setResent(true)} className="font-semibold text-ink hover:underline cursor-pointer">
-                Resend
+              <button
+                type="button"
+                disabled={resending}
+                onClick={async () => {
+                  setResending(true);
+                  await wait(800);
+                  setResending(false);
+                  setResent(true);
+                }}
+                className="text-muted underline-offset-2 hover:text-ink hover:underline cursor-pointer disabled:cursor-default disabled:opacity-60"
+              >
+                {resending ? "Resending…" : "Resend link"}
               </button>
             </>
           )}
         </p>
       </div>
     </AuthCard>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Social sign-in that isn't available yet (Apple; Google until enabled) */
+/* ------------------------------------------------------------------ */
+
+const PROVIDERS = {
+  apple: {
+    name: "Apple",
+    badge: "bg-ink text-white",
+    icon: <AppleIcon className="size-7" />,
+    body: "We’re finishing our Apple integration. Until it’s ready, continue with your email — you’ll be able to link your Apple ID to the same account later.",
+  },
+  google: {
+    name: "Google",
+    badge: "border border-line bg-white",
+    icon: (
+      <span className="scale-[1.5]">
+        <GoogleIcon />
+      </span>
+    ),
+    body: "Google sign-in is being set up for this workspace. Until it’s ready, continue with your email — you’ll be able to link your Google account to the same account later.",
+  },
+} as const;
+
+function ProviderComingSoonModal({
+  provider,
+  onClose,
+  onUseEmail,
+}: {
+  provider: keyof typeof PROVIDERS | null;
+  onClose: () => void;
+  onUseEmail: () => void;
+}) {
+  const p = PROVIDERS[provider ?? "apple"];
+  return (
+    <Modal
+      open={provider !== null}
+      onClose={onClose}
+      className="max-w-[420px] p-7"
+    >
+      <CloseButton onClick={onClose} className="absolute right-4 top-4" />
+      <div className="relative mx-auto w-fit">
+        <span
+          className={`grid size-14 place-items-center rounded-2xl shadow-[0_10px_24px_-10px_rgba(15,15,16,0.45)] ${p.badge}`}
+        >
+          {p.icon}
+        </span>
+        <span className="absolute -bottom-1.5 -right-1.5 grid size-6 place-items-center rounded-full border-2 border-white bg-brand text-white">
+          <Clock3 className="size-3.5" strokeWidth={2.5} />
+        </span>
+      </div>
+      <p className="mt-5 text-center text-[11px] font-semibold uppercase tracking-[0.12em] text-brand">
+        Coming soon
+      </p>
+      <h2 className="mt-1.5 text-center text-[20px] font-semibold tracking-[-0.01em] text-ink">
+        Sign in with {p.name}
+      </h2>
+      <p className="mx-auto mt-2 max-w-[330px] text-center text-[14px] leading-[21px] text-muted">
+        {p.body}
+      </p>
+      <ul className="mt-5 space-y-2 rounded-xl border border-line bg-[#fafafa] p-3.5 text-[13px] text-ink-2">
+        <li className="flex items-center gap-2.5">
+          <ShieldCheck className="size-4 shrink-0 text-success" /> Your account,
+          page and bookings stay the same
+        </li>
+        <li className="flex items-center gap-2.5">
+          <Link2 className="size-4 shrink-0 text-muted" /> Link your {p.name}{" "}
+          account once it&apos;s available
+        </li>
+      </ul>
+      <div className="mt-6 flex gap-2.5">
+        <Button variant="secondary" className="flex-1" onClick={onClose}>
+          Got it
+        </Button>
+        <Button className="flex-1" onClick={onUseEmail}>
+          <Mail className="size-4" /> Continue with email
+        </Button>
+      </div>
+    </Modal>
   );
 }

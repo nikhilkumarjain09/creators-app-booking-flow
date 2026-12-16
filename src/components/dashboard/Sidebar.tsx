@@ -1,6 +1,7 @@
 "use client";
 
-import { usePathname } from "next/navigation";
+import { useEffect, useRef, useState } from "react";
+import { usePathname, useRouter } from "next/navigation";
 import {
   BarChart3,
   BookOpen,
@@ -8,13 +9,15 @@ import {
   ChevronRight,
   ChevronsUpDown,
   Gem,
+  Globe,
   Home,
+  LogOut,
   MessageSquare,
   CalendarRange,
   Wallet,
   Zap,
 } from "lucide-react";
-import { Avatar, cn } from "@/components/ui";
+import { Avatar, Button, Modal, cn } from "@/components/ui";
 import { useAppState } from "@/lib/store";
 import { useDashboard } from "./DashboardContext";
 
@@ -105,14 +108,90 @@ export function Sidebar() {
         ))}
       </nav>
 
-      <button className="mt-4 flex items-center gap-2.5 rounded-[10px] border border-line bg-white p-2.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] cursor-pointer">
-        <Avatar name={fullName} src={profile.avatar} size={32} dark />
+      <UserMenu name={fullName} email={profile.email} avatar={profile.avatar} onNavigate={navigate} />
+    </aside>
+  );
+}
+
+/* Bottom user card: opens a small menu with "View my page" and "Log out". */
+function UserMenu({
+  name,
+  email,
+  avatar,
+  onNavigate,
+}: {
+  name: string;
+  email: string;
+  avatar: string | null;
+  onNavigate: (href: string) => void;
+}) {
+  const router = useRouter();
+  const [open, setOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+
+  const logOut = async () => {
+    setBusy(true);
+    await new Promise((r) => setTimeout(r, 900)); // demo mode: no session to end
+    router.replace("/");
+  };
+
+  useEffect(() => {
+    if (!open) return;
+    const close = (e: MouseEvent) => !ref.current?.contains(e.target as Node) && setOpen(false);
+    document.addEventListener("mousedown", close);
+    return () => document.removeEventListener("mousedown", close);
+  }, [open]);
+
+  const item = "flex w-full items-center gap-2.5 rounded-md px-2.5 py-2 text-left text-[13px] hover:bg-soft cursor-pointer";
+
+  return (
+    <div ref={ref} className="relative mt-4">
+      {open && (
+        <div className="absolute bottom-full left-0 right-0 mb-2 rounded-[10px] border border-line bg-white p-1 shadow-[0_12px_30px_-8px_rgba(0,0,0,0.18)] animate-pop-in">
+          <button className={item} onClick={() => (setOpen(false), onNavigate("/onboarding/website"))}>
+            <Globe className="size-4 text-muted" /> View my page
+          </button>
+          <div className="my-1 h-px bg-line" />
+          <button
+            className={cn(item, "text-danger hover:bg-danger-soft")}
+            onClick={() => (setOpen(false), setConfirm(true))}
+          >
+            <LogOut className="size-4" /> Log out
+          </button>
+        </div>
+      )}
+      <button
+        onClick={() => setOpen((o) => !o)}
+        aria-expanded={open}
+        className="flex w-full items-center gap-2.5 rounded-[10px] border border-line bg-white p-2.5 text-left shadow-[0_1px_2px_rgba(0,0,0,0.03)] hover:border-[#d4d4d8] cursor-pointer"
+      >
+        <Avatar name={name} src={avatar} size={32} dark />
         <span className="min-w-0 flex-1">
-          <span className="block truncate text-[13px] font-medium text-ink">{fullName}</span>
-          <span className="block truncate text-[11px] text-muted">{profile.email}</span>
+          <span className="block truncate text-[13px] font-medium text-ink">{name}</span>
+          <span className="block truncate text-[11px] text-muted">{email}</span>
         </span>
         <ChevronsUpDown className="size-4 text-subtle" />
       </button>
-    </aside>
+
+      <Modal open={confirm} onClose={() => !busy && setConfirm(false)} className="max-w-[400px] p-6">
+        <span className="grid size-11 place-items-center rounded-full bg-danger-soft text-danger">
+          <LogOut className="size-5" />
+        </span>
+        <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.01em] text-ink">Log out of Creators.app?</h2>
+        <p className="mt-1.5 text-[14px] leading-[21px] text-muted">
+          You&apos;ll need to sign in again to manage your bookings. Your page stays live and fans can still book you.
+        </p>
+        <div className="mt-6 flex gap-2.5">
+          <Button variant="secondary" className="flex-1" disabled={busy} onClick={() => setConfirm(false)}>
+            Cancel
+          </Button>
+          <Button variant="danger" className="flex-1" loading={busy} onClick={logOut}>
+            {busy ? "Logging out…" : "Log out"}
+          </Button>
+        </div>
+      </Modal>
+    </div>
   );
 }

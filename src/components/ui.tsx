@@ -4,7 +4,8 @@ import { createContext, useCallback, useContext, useEffect, useRef, useState, us
 
 const noopSubscribe = () => () => {};
 import { createPortal } from "react-dom";
-import { Check, Loader2, X } from "lucide-react";
+import { Check, X } from "lucide-react";
+import { Spinner } from "./Spinner";
 
 export function cn(...c: (string | false | null | undefined)[]) {
   return c.filter(Boolean).join(" ");
@@ -57,7 +58,7 @@ export function Button({
         className,
       )}
     >
-      {loading && <Loader2 className="size-4 animate-spin-slow" />}
+      {loading && <Spinner size={16} />}
       {children}
     </button>
   );
@@ -191,13 +192,24 @@ export const useToast = () => useContext(ToastCtx);
 /* ------------------------------------------------------------------ */
 
 /** Small dark tooltip shown below the child on hover or keyboard focus. */
-export function Tooltip({ label, children }: { label: string; children: React.ReactNode }) {
+export function Tooltip({
+  label,
+  children,
+  align = "center",
+}: {
+  label: string;
+  children: React.ReactNode;
+  align?: "center" | "end";
+}) {
   return (
     <span className="group/tip relative inline-flex">
       {children}
       <span
         role="tooltip"
-        className="pointer-events-none absolute left-1/2 top-full mt-1.5 -translate-x-1/2 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity delay-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100"
+        className={cn(
+          "pointer-events-none absolute top-full mt-1.5 whitespace-nowrap rounded-md bg-ink px-2 py-1 text-[11px] font-medium text-white opacity-0 shadow-md transition-opacity delay-150 group-hover/tip:opacity-100 group-focus-within/tip:opacity-100",
+          align === "end" ? "right-0" : "left-1/2 -translate-x-1/2",
+        )}
       >
         {label}
       </span>

@@ -28,7 +28,7 @@ import {
   type UpcomingCall,
 } from "@/lib/bookings-data";
 import { RequestPanel } from "./RequestPanel";
-import { CancelCallsModal, DeclineModal } from "./BookingModals";
+import { CancelCallsModal, DeclineModal, PastCallsModal } from "./BookingModals";
 
 export function KindIcon({ kind, className }: { kind: CallKind; className?: string }) {
   return kind === "video" ? <Video className={cn("size-3.5", className)} /> : <Phone className={cn("size-3.5", className)} />;
@@ -56,6 +56,7 @@ export function BookingsDashboard() {
   const [declining, setDeclining] = useState<BookingRequest | null>(null);
   const [cancel, setCancel] = useState<{ ids: string[] } | null>(null);
   const [audience, setAudience] = useState<"brands" | "fans">("fans");
+  const [pastOpen, setPastOpen] = useState(false);
 
   const accept = (r: BookingRequest) => {
     setRequests((rs) => rs.filter((x) => x.id !== r.id));
@@ -132,7 +133,10 @@ export function BookingsDashboard() {
                 </button>
               ))}
             </div>
-            <button className="flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink cursor-pointer">
+            <button
+              onClick={() => setPastOpen(true)}
+              className="flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink cursor-pointer"
+            >
               Past calls <ChevronRight className="size-3.5" />
             </button>
           </div>
@@ -183,7 +187,13 @@ export function BookingsDashboard() {
         {/* right column (shown first on narrower screens) */}
         <div className="order-first grid grid-cols-2 items-start gap-3 min-[1200px]:order-none min-[1200px]:block min-[1200px]:space-y-3">
           <NextCallCard hasNext={upcoming.some((u) => u.isNext)} />
-          <button className="flex w-full items-center gap-3 rounded-[12px] border border-line bg-white p-3.5 text-left hover:bg-[#fafafa] cursor-pointer">
+          <button
+            onClick={() => {
+              setAudience("brands");
+              window.scrollTo({ top: 0, behavior: "smooth" });
+            }}
+            className="flex w-full items-center gap-3 rounded-[12px] border border-line bg-white p-3.5 text-left hover:bg-[#fafafa] cursor-pointer"
+          >
             <Sparkles className="size-4 shrink-0 text-ink-2" />
             <span className="flex-1 text-[13px] leading-[18px] text-ink-2">
               Your AI agent spoke with 2 brands — Zomato and Lenskart
@@ -203,6 +213,7 @@ export function BookingsDashboard() {
           onDecline={() => setDeclining(panel)}
         />
       )}
+      {pastOpen && <PastCallsModal onClose={() => setPastOpen(false)} />}
       {declining && <DeclineModal r={declining} onClose={() => setDeclining(null)} onConfirm={() => declined(declining)} />}
       {cancel && (
         <CancelCallsModal
@@ -289,7 +300,7 @@ function RequestCard({
 /* ------------------------------------------------------------------ */
 
 function UpcomingList({ upcoming, onCancel }: { upcoming: UpcomingCall[]; onCancel: (id: string) => void }) {
-  const { callPhase } = useDashboard();
+  const { callPhase, navigate } = useDashboard();
   const toast = useToast();
 
   if (upcoming.length === 0)
@@ -353,7 +364,7 @@ function UpcomingList({ upcoming, onCancel }: { upcoming: UpcomingCall[]; onCanc
             </Button>
           )}
           <MoreMenu
-            onMessage={() => toast(`Opening chat with ${u.name.split(" ")[0]}…`, "dark")}
+            onMessage={() => navigate(`/messages?c=${u.name.split(" ")[0].toLowerCase()}`)}
             onReschedule={() => toast(`Reschedule request sent to ${u.name.split(" ")[0]}`)}
             onCancel={() => onCancel(u.id)}
           />
