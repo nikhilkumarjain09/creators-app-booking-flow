@@ -3,11 +3,11 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Mail, Smartphone } from "lucide-react";
-import { LandingPage } from "@/components/landing";
 import { Button } from "@/components/ui";
 import { updateProfile } from "@/lib/store";
 import {
   AppleIcon,
+  AuthBackdrop,
   AuthCard,
   BackButton,
   EmailChip,
@@ -28,13 +28,23 @@ export const DEMO = {
   otp: "123456",
 };
 
-import type { Step } from "./steps";
+import { STEPS, type Step } from "./steps";
 
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
 
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/**
+ * Next keeps a left page alive in the background, so without this the flow would reopen
+ * where it was closed (wrong step, mid-exit animation). Hiding runs effect cleanup → fresh key.
+ */
 export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
+  const [visit, setVisit] = useState(0);
+  useEffect(() => () => setVisit((v) => v + 1), []);
+  return <AuthFlowSteps key={visit} initialStep={initialStep} />;
+}
+
+function AuthFlowSteps({ initialStep }: { initialStep: Step }) {
   const router = useRouter();
   const [step, setStep] = useState<Step>(initialStep);
   const [mode, setMode] = useState<"email" | "phone">("email");
@@ -44,15 +54,16 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
 
   const finishAuth = () => setStep("profile");
 
-  return (
-    <div className="relative min-h-screen overflow-hidden">
-      {/* faded landing page backdrop */}
-      <div aria-hidden className="pointer-events-none select-none">
-        <LandingPage interactive={false} />
-      </div>
-      <div className="absolute inset-0 bg-white/55 backdrop-blur-[1.5px]" />
+  // Old-style /login?step=profile links → /login/profile
+  useEffect(() => {
+    if (initialStep !== "signin") return;
+    const legacy = new URLSearchParams(window.location.search).get("step");
+    if (legacy && legacy !== "signin" && STEPS.includes(legacy as Step)) router.replace(`/login/${legacy}`);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
 
-      <div className="absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]">
+  return (
+    <AuthBackdrop>
         {step === "signin" && (
           <SignInStep
             mode={mode}
@@ -103,8 +114,7 @@ export function AuthFlow({ initialStep = "signin" }: { initialStep?: Step }) {
         )}
         {step === "inbox" && <InboxStep email={email} onBack={() => setStep("password")} />}
         {step === "profile" && <ProfileStep email={email} onDone={() => router.push("/onboarding/website")} />}
-      </div>
-    </div>
+    </AuthBackdrop>
   );
 }
 

@@ -40,7 +40,7 @@ The layouts are designed for desktop at the Figma frame width (1440px). They wor
 | photo over 5 MB, or not an image | *Image too large / invalid file* error |
 | an image file that can't be decoded | *Upload failed* modal |
 
-Tip: open any auth step directly with `/login?step=` followed by `signin`, `password`, `create`, `otp`, `forgot`, `inbox` or `profile`.
+Tip: open any auth step directly with `/login/` followed by `signin`, `password`, `create`, `otp`, `forgot`, `inbox` or `profile`.
 
 To start again from a clean state, clear the site's localStorage.
 

@@ -1,11 +1,13 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
+import { useRouter } from "next/navigation";
 import { AlertCircle, ArrowLeft, Eye, EyeOff, X } from "lucide-react";
 import { Tooltip, cn } from "@/components/ui";
+import { LandingPage } from "@/components/landing";
 
 export function AuthCard({ children, className }: { children: React.ReactNode; className?: string }) {
+  const close = useContext(CloseContext);
   return (
     <div
       className={cn(
@@ -15,13 +17,14 @@ export function AuthCard({ children, className }: { children: React.ReactNode; c
     >
       <div className="absolute right-4 top-4 z-10">
         <Tooltip label="Close">
-          <Link
-            href="/"
+          <button
+            type="button"
+            onClick={close}
             aria-label="Close"
-            className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink"
+            className="grid size-8 cursor-pointer place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink"
           >
             <X className="size-[18px]" />
-          </Link>
+          </button>
         </Tooltip>
       </div>
       {children}
@@ -190,5 +193,49 @@ export function AppleIcon() {
     <svg viewBox="0 0 24 24" className="size-[18px]" aria-hidden fill="currentColor">
       <path d="M16.37 12.73c-.02-2.3 1.88-3.4 1.96-3.46-1.07-1.56-2.73-1.78-3.32-1.8-1.41-.14-2.76.83-3.48.83-.72 0-1.82-.81-3-.79-1.54.02-2.97.9-3.76 2.28-1.6 2.78-.41 6.9 1.15 9.16.76 1.1 1.67 2.34 2.86 2.3 1.15-.05 1.58-.74 2.97-.74s1.78.74 2.99.72c1.24-.02 2.02-1.12 2.77-2.23.87-1.28 1.23-2.52 1.25-2.58-.03-.01-2.4-.92-2.42-3.65ZM14.1 5.98c.63-.77 1.06-1.83.94-2.89-.91.04-2.01.61-2.67 1.37-.58.67-1.1 1.76-.96 2.8 1.02.08 2.06-.52 2.69-1.28Z" />
     </svg>
+  );
+}
+
+/** Lets the card's × button play the exit animation before leaving. */
+const CloseContext = createContext<() => void>(() => {});
+
+export function AuthBackdrop({ children }: { children: React.ReactNode }) {
+  const router = useRouter();
+  const [closing, setClosing] = useState(false);
+
+  // Have the landing page ready so the close lands instantly after the animation.
+  useEffect(() => {
+    router.prefetch("/");
+    // Page hidden (kept alive by Next) → be visible again when it is shown next time.
+    return () => setClosing(false);
+  }, [router]);
+
+  const close = useCallback(() => {
+    setClosing(true);
+    window.setTimeout(() => router.push("/"), 170);
+  }, [router]);
+
+  return (
+    <CloseContext.Provider value={close}>
+      <div className="relative min-h-screen overflow-hidden">
+        <div aria-hidden className="pointer-events-none select-none">
+          <LandingPage interactive={false} />
+        </div>
+        <div
+          className={cn(
+            "absolute inset-0 bg-white/55 backdrop-blur-[1.5px]",
+            closing ? "animate-backdrop-out" : "animate-backdrop-in",
+          )}
+        />
+        <div
+          className={cn(
+            "absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]",
+            closing && "pointer-events-none animate-card-out",
+          )}
+        >
+          {children}
+        </div>
+      </div>
+    </CloseContext.Provider>
   );
 }
