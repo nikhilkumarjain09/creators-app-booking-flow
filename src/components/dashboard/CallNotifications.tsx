@@ -27,7 +27,7 @@ export function CallNotifications() {
         className="fixed right-6 top-6 z-[60] w-[360px] rounded-[14px] border border-line bg-white p-4 shadow-[0_16px_40px_-12px_rgba(0,0,0,0.22)] animate-notif-in"
       >
         <div className="flex gap-3">
-          <Avatar name="Kabir Singh" size={32} />
+          <Avatar name="Kabir" size={32} />
           <div className="min-w-0 flex-1">
             {visible === "soon" ? (
               <p className="text-[11px] font-semibold uppercase tracking-[0.06em] text-muted">Starts in 10 min</p>
