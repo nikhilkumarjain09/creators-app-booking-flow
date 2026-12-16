@@ -1,36 +1,85 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Creators.app — Login & Bookings flows
 
-## Getting Started
+Frontend implementation of the **Creator Registration & Login** and **Bookings** flows from the assignment Figma file.
 
-First, run the development server:
+Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, Geist font and `lucide-react` icons.
+There is no backend: all data is mocked on the client and the demo state (profile, whether bookings are set up, website theme) is kept in `localStorage`.
+
+## Run locally
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev        # http://localhost:3000
+npm run build && npm start   # production build
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+The layouts are designed for desktop at the Figma frame width (1440px). They work at 1280px and wider.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Walkthrough
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| Route | What it shows |
+|---|---|
+| `/` | Lo-fi dummy landing page → **Sign up / Sign in** |
+| `/login` | Sign in or sign up modal (email or mobile number, Google/Apple) |
+| `/onboarding/website` | "Here's your website": preview with colour and font customisation |
+| `/bookings` | First-time intro (C0) until availability is saved, then the bookings dashboard |
+| `/bookings/availability` | Availability & pricing editor |
+| `/home` | Home placeholder (seen behind the call notifications in the design) |
 
-## Learn More
+### Demo rules for the login flow
 
-To learn more about Next.js, take a look at the following resources:
+| Input | Result |
+|---|---|
+| `aanya@example.com` or `demo@creators.app` | **Existing account** → password screen |
+| any other valid email | **New account** → create password → email OTP |
+| password `password123` | correct password (anything else → *Incorrect password* error) |
+| password under 8 chars, or with no number/symbol | *Weak password* error |
+| OTP `123456` | correct code (anything else → *Incorrect code* error) |
+| invalid email format | *Invalid email* error |
+| username `maya`, `admin`, `creators`, `aisha` or `support` | *Username taken* error |
+| photo over 5 MB, or not an image | *Image too large / invalid file* error |
+| an image file that can't be decoded | *Upload failed* modal |
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+Tip: open any auth step directly with `/login?step=` followed by `signin`, `password`, `create`, `otp`, `forgot`, `inbox` or `profile`.
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+To start again from a clean state, clear the site's localStorage.
 
-## Deploy on Vercel
+### Screens implemented
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+**Registration & Login:** landing page, 3a sign in/up (email and phone), 3b existing account password, 3c create password, 3e OTP verification (paste, auto-advance, resend timer), forgot password and check-your-inbox, 3f profile completion with photo upload, crop (drag and zoom), upload-failed, 3g website preview and customisation, plus every error state in the "Failure states" row.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+**Bookings:**
+- C0 first-time intro
+- C5 availability: weekly hours, C25 inline add/edit hours, C26/C26b copy hours popover, C27 unavailable days calendar with booked-call clash warning, booking rules, barter info, Pricing tab
+- C40/C40b saving, then the "saved" toast
+- C41/C42 unsaved-changes modals (leaving the page or switching tabs)
+- C48/C50/C1 bookings dashboard
+- C23 fan request side panel
+- C36 decline modal, then C32 refund toast
+- C49 per-call "more" menu and "Cancel all upcoming calls"
+- C51/C51b call notifications that appear on any dashboard page
+
+The next call (Kabir Singh) runs on a simulated clock. About 12 s after you open the dashboard, the join window opens and the **"Starts in 10 min"** notification appears. About 25 s after that, the call goes **live** and the **"Kabir is waiting"** notification appears. You can also click **"Opens at 3:50 PM"** on the next-call card to skip ahead.
+
+## Project structure
+
+```
+src/
+  app/
+    page.tsx                     landing
+    login/page.tsx               auth flow
+    onboarding/website/page.tsx  website preview
+    (dashboard)/                 sidebar layout, toasts, call notifications
+      bookings/page.tsx
+      bookings/availability/page.tsx
+      home/page.tsx
+      [section]/page.tsx         placeholder for sidebar items outside the assignment
+  components/
+    auth/          AuthFlow, ProfileStep (+ crop), form fields
+    onboarding/    WebsitePreview
+    bookings/      intro, dashboard, side panel, modals
+    availability/  weekly hours, copy popover, unavailable-days calendar
+    dashboard/     sidebar, shared context, notifications
+    ui.tsx         buttons, modal, toast, checkbox, avatar
+  lib/             localStorage store, mock bookings data
+```
