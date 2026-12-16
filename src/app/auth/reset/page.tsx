@@ -20,14 +20,27 @@ export default function ResetPasswordPage() {
 
   useEffect(() => {
     if (!supabase) {
+      // No real auth on this deployment, so a reset link can't be honoured.
       // eslint-disable-next-line react-hooks/set-state-in-effect
-      setState("ready");
+      setState("invalid");
       return;
     }
-    const { data: sub } = supabase.auth.onAuthStateChange((event, session) => {
+    const sb = supabase;
+    const { data: sub } = sb.auth.onAuthStateChange((event, session) => {
       if (session && (event === "PASSWORD_RECOVERY" || event === "SIGNED_IN")) setState("ready");
     });
-    supabase.auth.getSession().then(({ data }) => setState(data.session ? "ready" : "checking"));
+    // Links from our email template carry ?token_hash=…&type=recovery, which can be
+    // verified in any browser (unlike the default PKCE link).
+    const params = new URLSearchParams(window.location.search);
+    const tokenHash = params.get("token_hash");
+    if (tokenHash) {
+      sb.auth.verifyOtp({ token_hash: tokenHash, type: "recovery" }).then(({ error }) => {
+        setState(error ? "invalid" : "ready");
+        window.history.replaceState(null, "", "/auth/reset");
+      });
+    } else {
+      sb.auth.getSession().then(({ data }) => setState(data.session ? "ready" : "checking"));
+    }
     const t = setTimeout(() => setState((s) => (s === "checking" ? "invalid" : s)), 6000);
     return () => {
       sub.subscription.unsubscribe();

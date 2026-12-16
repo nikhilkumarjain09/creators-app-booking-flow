@@ -35,9 +35,18 @@ export default function AuthCallbackPage() {
       const next = await afterSignIn();
       router.replace(next === "profile" ? "/login?step=profile" : next);
     };
-    supabase.auth.getSession().then(({ data }) => {
-      if (data.session) go();
-    });
+    const tokenHash = params.get("token_hash");
+    const type = params.get("type");
+    if (tokenHash && (type === "signup" || type === "email" || type === "email_change" || type === "magiclink")) {
+      supabase.auth.verifyOtp({ token_hash: tokenHash, type }).then(({ error }) => {
+        if (error) setError("This link has expired or was already used. Sign in, or request a new code.");
+        else go();
+      });
+    } else {
+      supabase.auth.getSession().then(({ data }) => {
+        if (data.session) go();
+      });
+    }
     const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
       if (session) go();
     });
