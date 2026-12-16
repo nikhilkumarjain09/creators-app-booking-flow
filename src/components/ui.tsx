@@ -67,6 +67,29 @@ export function Button({
 /* Modal                                                               */
 /* ------------------------------------------------------------------ */
 
+/**
+ * Stops the page behind an open modal/panel from scrolling. Ref-counted so stacked
+ * modals work; pads the body by the scrollbar width so nothing shifts sideways.
+ */
+let scrollLocks = 0;
+export function useScrollLock(active = true) {
+  useEffect(() => {
+    if (!active) return;
+    const html = document.documentElement;
+    if (scrollLocks++ === 0) {
+      const gap = window.innerWidth - html.clientWidth;
+      html.style.overflow = "hidden";
+      if (gap > 0) document.body.style.paddingRight = `${gap}px`;
+    }
+    return () => {
+      if (--scrollLocks === 0) {
+        html.style.overflow = "";
+        document.body.style.paddingRight = "";
+      }
+    };
+  }, [active]);
+}
+
 export function Portal({ children }: { children: React.ReactNode }) {
   const mounted = useSyncExternalStore(
     noopSubscribe,
@@ -95,18 +118,19 @@ export function Modal({
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
   }, [open, onClose]);
+  useScrollLock(open);
 
   if (!open) return null;
   return (
     <Portal>
       <div
-        className={cn("fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4 animate-fade-in", overlayClassName)}
+        className={cn("fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/40 p-4 animate-fade-in", overlayClassName)}
         onMouseDown={(e) => e.target === e.currentTarget && onClose()}
       >
         <div
           role="dialog"
           aria-modal="true"
-          className={cn("relative w-full rounded-2xl bg-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.25)] animate-pop-in", className)}
+          className={cn("relative m-auto w-full rounded-2xl bg-white shadow-[0_24px_60px_-12px_rgba(0,0,0,0.25)] animate-pop-in", className)}
         >
           {children}
         </div>

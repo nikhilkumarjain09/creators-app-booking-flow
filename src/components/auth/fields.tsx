@@ -220,7 +220,8 @@ export function AuthBackdrop({ children }: { children: React.ReactNode }) {
 
   return (
     <CloseContext.Provider value={close}>
-      <div className="relative min-h-screen overflow-hidden">
+      {/* Fixed to the viewport: the faded landing never scrolls; only the card area scrolls if it's taller than the screen. */}
+      <div className="fixed inset-0 overflow-hidden">
         <div aria-hidden className="pointer-events-none select-none">
           <LandingPage interactive={false} />
         </div>
@@ -232,11 +233,11 @@ export function AuthBackdrop({ children }: { children: React.ReactNode }) {
         />
         <div
           className={cn(
-            "absolute inset-0 flex items-start justify-center overflow-y-auto px-4 pb-10 pt-[148px]",
+            "absolute inset-0 flex overflow-y-auto overscroll-contain p-4",
             closing && "pointer-events-none animate-card-out",
           )}
         >
-          {children}
+          <div className="m-auto flex w-full justify-center py-4">{children}</div>
         </div>
       </div>
     </CloseContext.Provider>

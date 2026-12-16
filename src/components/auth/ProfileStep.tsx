@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useRef, useState } from "react";
 import { AlertTriangle, ImageOff, Minus, Plus } from "lucide-react";
-import { Button, cn } from "@/components/ui";
+import { Button, cn, useScrollLock } from "@/components/ui";
 import { loadProfileDraft, saveProfile } from "@/lib/auth-api";
 import { AuthCard, FieldError, TextInput } from "./fields";
 
@@ -219,6 +219,7 @@ const VIEW = 300; // crop viewport (px)
 const CIRCLE = 240; // crop circle diameter (px)
 
 function CropModal({ src, onCancel, onSave }: { src: string; onCancel: () => void; onSave: (dataUrl: string) => void }) {
+  useScrollLock();
   const [img, setImg] = useState<HTMLImageElement | null>(null);
   const [zoom, setZoom] = useState(1);
   const [pos, setPos] = useState({ x: 0, y: 0 });
@@ -270,8 +271,8 @@ function CropModal({ src, onCancel, onSave }: { src: string; onCancel: () => voi
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 animate-fade-in">
-      <div className="w-full max-w-[380px] rounded-[20px] bg-white p-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.3)] animate-pop-in">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/30 p-4 animate-fade-in">
+      <div className="m-auto w-full max-w-[380px] rounded-[20px] bg-white p-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.3)] animate-pop-in">
         <h2 className="text-center text-[17px] font-semibold text-ink">Crop your profile</h2>
         <p className="mt-1 text-center text-[13px] text-muted">Drag to reposition. Scroll or use the slider to zoom.</p>
 
@@ -349,9 +350,10 @@ function CropModal({ src, onCancel, onSave }: { src: string; onCancel: () => voi
 /* ------------------------------------------------------------------ */
 
 function UploadFailedModal({ onCancel, onRetry }: { onCancel: () => void; onRetry: () => void }) {
+  useScrollLock();
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4 animate-fade-in">
-      <div className="w-full max-w-[380px] rounded-[20px] bg-white p-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.3)] animate-pop-in">
+    <div className="fixed inset-0 z-50 flex overflow-y-auto overscroll-contain bg-black/30 p-4 animate-fade-in">
+      <div className="m-auto w-full max-w-[380px] rounded-[20px] bg-white p-6 shadow-[0_24px_60px_-12px_rgba(0,0,0,0.3)] animate-pop-in">
         <h2 className="text-center text-[17px] font-semibold text-ink">Upload failed</h2>
         <p className="mt-1 text-center text-[13px] text-muted">We couldn&apos;t read that image. Check the file and try again.</p>
         <div className="mx-auto mt-5 grid h-[300px] w-full place-items-center rounded-xl bg-[#f4f4f5]">
