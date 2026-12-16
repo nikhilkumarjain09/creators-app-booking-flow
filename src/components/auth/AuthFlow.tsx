@@ -620,7 +620,7 @@ function ProviderComingSoonModal({
     <Modal
       open={provider !== null}
       onClose={onClose}
-      className="max-w-[420px] p-7"
+      className="max-w-[460px] p-7"
     >
       <CloseButton onClick={onClose} className="absolute right-4 top-4" />
       <div className="relative mx-auto w-fit">
@@ -653,11 +653,11 @@ function ProviderComingSoonModal({
         </li>
       </ul>
       <div className="mt-6 flex gap-2.5">
-        <Button variant="secondary" className="flex-1" onClick={onClose}>
+        <Button variant="secondary" className="flex-1 whitespace-nowrap" onClick={onClose}>
           Got it
         </Button>
-        <Button className="flex-1" onClick={onUseEmail}>
-          <Mail className="size-4" /> Continue with email
+        <Button className="flex-[1.4] whitespace-nowrap" onClick={onUseEmail}>
+          <Mail className="size-4 shrink-0" /> Continue with email
         </Button>
       </div>
     </Modal>
