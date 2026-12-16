@@ -132,7 +132,7 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
             </button>
             {fileError && (
               <p className="mt-2 flex items-center gap-1.5 text-center text-[13px] text-danger">
-                <AlertTriangle className="size-3.5 shrink-0" />
+                <AlertTriangle className="size-4 shrink-0 text-ink-2" strokeWidth={1.75} />
                 {fileError}
               </p>
             )}

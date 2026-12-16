@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
-import { AlertCircle, BadgeCheck, CalendarDays, Check, Crown, MapPin, Phone, Star, Video } from "lucide-react";
+import { AlertTriangle, BadgeCheck, CalendarDays, Check, Crown, MapPin, Phone, Star, Video } from "lucide-react";
 import { Button, CloseButton, Modal, cn } from "@/components/ui";
 import { LogoMark } from "@/components/landing";
 import { BOOKING_DAYS, CALL_OFFERINGS, MEMBERSHIP, inr, type Offering, type PublicCreator } from "./creators";
@@ -208,7 +208,7 @@ function Field({
       />
       {error && (
         <span className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-          <AlertCircle className="size-3.5" /> {error}
+          <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> {error}
         </span>
       )}
     </label>
@@ -373,7 +373,7 @@ function BookingModal({ creator, initial, onClose }: { creator: PublicCreator; i
           </div>
           {slotError && (
             <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-              <AlertCircle className="size-3.5" /> Pick a time to continue
+              <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> Pick a time to continue
             </p>
           )}
 

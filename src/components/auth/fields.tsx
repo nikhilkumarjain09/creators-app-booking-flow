@@ -2,7 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
-import { AlertCircle, ArrowLeft, Eye, EyeOff, X } from "lucide-react";
+import { AlertTriangle, ArrowLeft, Eye, EyeOff, X } from "lucide-react";
 import { Tooltip, cn } from "@/components/ui";
 import { LandingPage } from "@/components/landing";
 
@@ -47,8 +47,9 @@ export function BackButton({ onClick }: { onClick: () => void }) {
 
 export function FieldError({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2 flex items-start gap-1.5 text-[13px] leading-5 text-danger">
-      <AlertCircle className="mt-[2px] size-3.5 shrink-0" />
+    <p className="mt-2.5 flex items-start gap-2 text-[14px] leading-5 text-danger">
+      {/* Figma: outline warning triangle in ink, message in red */}
+      <AlertTriangle className="mt-[1px] size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} />
       <span>{children}</span>
     </p>
   );
