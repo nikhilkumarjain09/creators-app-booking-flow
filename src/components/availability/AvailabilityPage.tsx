@@ -44,7 +44,6 @@ export function AvailabilityPage() {
 
   const current: Snapshot = useMemo(() => ({ week, rules, pricing, unavailable, tz }), [week, rules, pricing, unavailable, tz]);
   const dirty = useMemo(() => JSON.stringify(current) !== JSON.stringify(saved), [current, saved]);
-  const firstSave = !useAppState((s) => s.bookingsSetUp);
 
   // block navigation (sidebar / back link) while there are unsaved changes
   useEffect(() => {
@@ -114,7 +113,7 @@ export function AvailabilityPage() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 size-3.5 text-muted" />
           </label>
-          <Button onClick={save} disabled={!dirty && !firstSave} loading={saving} className="min-w-[148px]">
+          <Button onClick={save} disabled={!dirty} loading={saving} className="min-w-[148px]">
             {saving ? "Saving…" : "Save availability"}
           </Button>
         </div>

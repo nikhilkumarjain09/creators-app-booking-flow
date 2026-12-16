@@ -55,6 +55,7 @@ export function BookingsDashboard() {
   const [panel, setPanel] = useState<BookingRequest | null>(null);
   const [declining, setDeclining] = useState<BookingRequest | null>(null);
   const [cancel, setCancel] = useState<{ ids: string[] } | null>(null);
+  const [audience, setAudience] = useState<"brands" | "fans">("fans");
 
   const accept = (r: BookingRequest) => {
     setRequests((rs) => rs.filter((x) => x.id !== r.id));
@@ -113,14 +114,35 @@ export function BookingsDashboard() {
 
       <div className="mt-6 grid grid-cols-1 gap-6 min-[1200px]:grid-cols-[minmax(0,1fr)_340px]">
         <div>
-          <div className="flex justify-end">
+          {/* Brands / Fans switch (C23, C36) */}
+          <div className="flex items-center justify-between">
+            <div className="inline-flex gap-1 rounded-[10px] border border-line p-1" role="tablist" aria-label="Request type">
+              {(["brands", "fans"] as const).map((a) => (
+                <button
+                  key={a}
+                  role="tab"
+                  aria-selected={audience === a}
+                  onClick={() => setAudience(a)}
+                  className={cn(
+                    "h-7 rounded-[7px] px-3 text-[13px] font-medium capitalize transition-colors cursor-pointer",
+                    audience === a ? "bg-ink text-white" : "text-muted hover:text-ink",
+                  )}
+                >
+                  {a}
+                </button>
+              ))}
+            </div>
             <button className="flex items-center gap-1 text-[13px] font-medium text-ink-2 hover:text-ink cursor-pointer">
               Past calls <ChevronRight className="size-3.5" />
             </button>
           </div>
 
           {/* Needs your response */}
-          <div className="mt-2 flex items-center justify-between">
+          {audience === "brands" ? (
+            <BrandRequests />
+          ) : (
+          <>
+          <div className="mt-5 flex items-center justify-between">
             <SectionLabel count={requests.length}>Needs your response</SectionLabel>
             <p className="text-[12px] text-subtle">Unanswered requests expire after 48h, or 2h before the call.</p>
           </div>
@@ -141,6 +163,8 @@ export function BookingsDashboard() {
               />
             ))}
           </div>
+          </>
+          )}
 
           {/* Upcoming */}
           <div className="mt-8">
@@ -435,5 +459,96 @@ function NextCallCard({ hasNext }: { hasNext: boolean }) {
         {callPhase === "live" ? "Kabir is waiting for you." : "You can join 10 minutes before the call. Kabir joins the lobby before you."}
       </p>
     </div>
+  );
+}
+
+/* ------------------------------------------------------------------ */
+/* Brands tab: collab-call requests your AI agent already spoke to     */
+/* ------------------------------------------------------------------ */
+
+const BRAND_REQUESTS = [
+  {
+    id: "b1",
+    name: "Zomato",
+    handle: "@zomato · Food delivery",
+    minutes: 30,
+    when: "Mon, Oct 12 · 3:00 – 3:30 PM",
+    budget: "₹1.5L – ₹2L",
+    respondIn: "Respond in 30h",
+    summary: "Wants 2 Reels + 1 Story for their Diwali campaign. First post by Oct 25; usage rights for 3 months.",
+  },
+  {
+    id: "b2",
+    name: "Lenskart",
+    handle: "@lenskart · Eyewear",
+    minutes: 15,
+    when: "Wed, Oct 14 · 11:00 – 11:15 AM",
+    budget: "₹80K – ₹1L",
+    respondIn: "Respond in 44h",
+    summary: "Long-term ambassador intro call. 1 Reel a month for 6 months; product kit shipped before filming.",
+  },
+];
+
+function BrandRequests() {
+  const toast = useToast();
+  const [items, setItems] = useState(BRAND_REQUESTS);
+  const resolve = (id: string, msg: string) => {
+    setItems((list) => list.filter((x) => x.id !== id));
+    toast(msg);
+  };
+  return (
+    <>
+      <div className="mt-5 flex items-center justify-between">
+        <SectionLabel count={items.length}>Needs your response</SectionLabel>
+        <p className="text-[12px] text-subtle">Your AI agent spoke with these brands and collected the details.</p>
+      </div>
+      <div className="mt-3 space-y-3">
+        {items.length === 0 && (
+          <div className="grid h-[120px] place-items-center rounded-[14px] border border-dashed border-line text-[13px] text-muted">
+            No brand requests right now.
+          </div>
+        )}
+        {items.map((b) => (
+          <div key={b.id} className="rounded-[14px] border border-line bg-white p-4">
+            <div className="flex items-start justify-between gap-4">
+              <div className="min-w-0">
+                <div className="flex items-center gap-2">
+                  <Avatar name={b.name} size={22} dark />
+                  <span className="text-[14px] font-semibold text-ink">{b.name}</span>
+                  <span className="flex items-center gap-1 text-[12px] text-muted">
+                    <Video className="size-3" /> Collab call · {b.minutes} min
+                  </span>
+                </div>
+                <p className="mt-1 pl-[30px] text-[12px] text-muted">{b.handle}</p>
+              </div>
+              <div className="flex flex-col items-end gap-1.5">
+                <span className="text-[15px] font-semibold text-ink">{b.budget}</span>
+                <span className="flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
+                  <Clock className="size-3" /> {b.respondIn}
+                </span>
+              </div>
+            </div>
+            <p className="mt-2.5 flex items-center gap-2 text-[13px] text-ink-2">
+              <CalendarDays className="size-3.5 text-muted" /> {b.when}
+            </p>
+            <div className="mt-2.5 flex gap-2 rounded-[10px] bg-[#f7f5ff] px-3 py-2.5 text-[12px] leading-[18px] text-ink-2">
+              <Sparkles className="mt-[2px] size-3.5 shrink-0 text-brand" />
+              <p>
+                <span className="font-medium text-ink">AI summary · </span>
+                {b.summary}
+              </p>
+            </div>
+            <div className="mt-3.5 flex items-center justify-end gap-2">
+              <Button variant="secondary" size="sm" onClick={() => resolve(b.id, `Declined · ${b.name} has been notified`)}>
+                Decline
+              </Button>
+              <Button size="sm" onClick={() => resolve(b.id, `Accepted · ${b.name}'s call is on your calendar`)}>
+                <Check className="size-3.5" strokeWidth={2.5} /> Accept
+              </Button>
+            </div>
+          </div>
+        ))}
+      </div>
+    </>
   );
 }
