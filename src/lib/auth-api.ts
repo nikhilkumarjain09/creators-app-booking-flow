@@ -21,6 +21,23 @@ const ok = <T>(data: T): Result<T> => ({ ok: true, data });
 const fail = (error: string): Result<never> => ({ ok: false, error });
 const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
 
+/** Fails with a friendly message if Supabase (or its email sender) is too slow. */
+async function withTimeout<T>(p: PromiseLike<T>, ms = 25000): Promise<T> {
+  let t: ReturnType<typeof setTimeout> | undefined;
+  const timeout = new Promise<never>((_, reject) => {
+    t = setTimeout(() => reject(new Error("timeout")), ms);
+  });
+  try {
+    return await Promise.race([Promise.resolve(p), timeout]);
+  } finally {
+    clearTimeout(t);
+  }
+}
+const SLOW = "This is taking longer than usual. Check your inbox — the email may already be there — or try again.";
+
+/** Length of the email verification code (Supabase → Auth → Email → OTP length). */
+export const EMAIL_OTP_LENGTH = Number(process.env.NEXT_PUBLIC_EMAIL_OTP_LENGTH) || 6;
+
 export const toE164 = (phone: string) => "+91" + phone.replace(/\D/g, "").slice(-10);
 
 const origin = () => (typeof window === "undefined" ? "" : window.location.origin);
@@ -57,12 +74,14 @@ export async function signUp(email: string, password: string): Promise<Result> {
     await wait(600);
     return ok(undefined);
   }
-  const { error } = await supabase.auth.signUp({
-    email,
-    password,
-    options: { emailRedirectTo: `${origin()}/auth/callback` },
-  });
-  if (error) return fail(authErrorMessage(error.message));
+  try {
+    const { error } = await withTimeout(
+      supabase.auth.signUp({ email, password, options: { emailRedirectTo: `${origin()}/auth/callback` } }),
+    );
+    if (error) return fail(authErrorMessage(error.message));
+  } catch {
+    return fail(SLOW);
+  }
   return ok(undefined);
 }
 
@@ -104,8 +123,12 @@ export async function sendPasswordReset(email: string): Promise<Result> {
     await wait(700);
     return ok(undefined);
   }
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin()}/auth/reset` });
-  if (error) return fail(authErrorMessage(error.message));
+  try {
+    const { error } = await withTimeout(supabase.auth.resetPasswordForEmail(email, { redirectTo: `${origin()}/auth/reset` }));
+    if (error) return fail(authErrorMessage(error.message));
+  } catch {
+    return fail(SLOW);
+  }
   return ok(undefined);
 }
 

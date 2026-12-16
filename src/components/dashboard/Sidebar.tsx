@@ -20,6 +20,7 @@ import {
 import { Avatar, cn } from "@/components/ui";
 import { useAppState } from "@/lib/store";
 import { signOut } from "@/lib/auth-api";
+import { LogoMark } from "@/components/landing";
 import { useDashboard } from "./DashboardContext";
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; badge?: number };
@@ -60,7 +61,7 @@ export function Sidebar() {
   return (
     <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-line bg-[#f9f9fa] px-4 pb-5 pt-6 min-[1280px]:w-[272px] min-[1280px]:px-5">
       <button onClick={() => navigate("/home")} className="flex items-center gap-2.5 px-1 cursor-pointer">
-        <span className="size-6 rounded-[6px] bg-ink" />
+        <LogoMark size={24} />
         <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">Creators.app</span>
       </button>
 

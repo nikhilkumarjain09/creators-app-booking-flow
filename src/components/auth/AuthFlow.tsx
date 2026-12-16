@@ -14,6 +14,7 @@ import {
   signInWithPassword,
   signUp,
   verifyOtp,
+  EMAIL_OTP_LENGTH,
 } from "@/lib/auth-api";
 import { supabase } from "@/lib/supabase";
 import {
@@ -433,7 +434,7 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
         )}
 
         <Button type="submit" size="lg" className="mt-6 w-full" disabled={!pw} loading={loading}>
-          Create Account
+          {loading ? "Creating account & sending code…" : "Create Account"}
         </Button>
         <p className="mt-4 text-center text-[12px] leading-5 text-muted">
           By continuing you agree to our <span className="underline">Terms</span> and{" "}
@@ -463,6 +464,7 @@ function OtpStep({
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [seconds, setSeconds] = useState(30);
+  const length = "email" in target ? EMAIL_OTP_LENGTH : 6;
 
   useEffect(() => {
     if (seconds <= 0) return;
@@ -489,11 +491,12 @@ function OtpStep({
         <BackButton onClick={onBack} />
         <h2 className="text-[16px] font-semibold text-ink">Enter verification code</h2>
         <p className="mt-1 text-[14px] text-muted">
-          We sent a 6-digit code to <span className="font-medium text-ink-2">{label}</span>
+          We sent a {length}-digit code to <span className="font-medium text-ink-2">{label}</span>
         </p>
 
         <div className="mt-6">
           <OtpInput
+            length={length}
             value={code}
             error={!!error}
             onChange={(v) => {
@@ -525,7 +528,7 @@ function OtpStep({
           )}
         </p>
 
-        <Button type="submit" size="lg" className="mt-5 w-full" disabled={code.replace(/\s/g, "").length < 6} loading={loading}>
+        <Button type="submit" size="lg" className="mt-5 w-full" disabled={code.replace(/\s/g, "").length < length} loading={loading}>
           Verify
         </Button>
       </form>

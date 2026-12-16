@@ -109,14 +109,16 @@ export function OtpInput({
   value,
   onChange,
   error,
+  length = 6,
 }: {
   value: string;
   onChange: (v: string) => void;
   error?: boolean;
+  length?: number;
 }) {
   const refs = useRef<(HTMLInputElement | null)[]>([]);
   // value keeps positions with spaces for empty boxes, e.g. "12 4  "
-  const digits = Array.from({ length: 6 }, (_, i) => (value[i] ?? "").trim());
+  const digits = Array.from({ length }, (_, i) => (value[i] ?? "").trim());
   const latest = useRef(digits);
   useEffect(() => {
     latest.current = digits;
@@ -130,12 +132,12 @@ export function OtpInput({
   };
 
   return (
-    <div className="flex gap-3" onPaste={(e) => {
-      const t = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, 6);
+    <div className={length > 6 ? "flex gap-2" : "flex gap-3"} onPaste={(e) => {
+      const t = e.clipboardData.getData("text").replace(/\D/g, "").slice(0, length);
       if (t) {
         e.preventDefault();
         onChange(t);
-        refs.current[Math.min(t.length, 5)]?.focus();
+        refs.current[Math.min(t.length, length - 1)]?.focus();
       }
     }}>
       {digits.map((d, i) => (
@@ -153,17 +155,17 @@ export function OtpInput({
             const v = e.target.value.replace(/\D/g, "");
             if (v.length <= 1) {
               setAt(i, v);
-              if (v && i < 5) refs.current[i + 1]?.focus();
+              if (v && i < length - 1) refs.current[i + 1]?.focus();
               return;
             }
             // several digits at once (fast typing / autofill): spread forward
-            v.slice(0, 6 - i).split("").forEach((c, k) => setAt(i + k, c));
-            refs.current[Math.min(i + v.length, 5)]?.focus();
+            v.slice(0, length - i).split("").forEach((c, k) => setAt(i + k, c));
+            refs.current[Math.min(i + v.length, length - 1)]?.focus();
           }}
           onKeyDown={(e) => {
             if (e.key === "Backspace" && !d && i > 0) refs.current[i - 1]?.focus();
             if (e.key === "ArrowLeft" && i > 0) refs.current[i - 1]?.focus();
-            if (e.key === "ArrowRight" && i < 5) refs.current[i + 1]?.focus();
+            if (e.key === "ArrowRight" && i < length - 1) refs.current[i + 1]?.focus();
           }}
           className={cn(
             "h-14 w-full min-w-0 rounded-[10px] border bg-white text-center text-[20px] font-semibold text-ink outline-none transition-[border,box-shadow]",
