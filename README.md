@@ -2,7 +2,12 @@
 
 Frontend implementation of the **Creator Registration & Login** and **Bookings** flows from the assignment Figma file.
 
-**Live app:** https://creators-app-booking-flow.vercel.app
+| Version | Link | What it is |
+|---|---|---|
+| **Real** (`main`) | https://creators-app-booking-flow.vercel.app | Real creator landing page, real sign-up / login with Supabase (email, phone, codes) |
+| **Dummy** (`preview`) | https://creators-app-booking-flo-git-7682a3-nikhilkumarjain09s-projects.vercel.app/ | Lo-fi landing page exactly as in Figma, mocked login (no real accounts) |
+
+Dummy login rules: existing accounts `aanya@example.com` / `demo@creators.app` with password `password123`; any other email creates a new account; every code is `123456`.
 
 Built with **Next.js 16 (App Router)**, **React 19**, **TypeScript**, **Tailwind CSS v4**, Geist font and `lucide-react` icons. Authentication uses **Supabase**.
 
@@ -28,8 +33,8 @@ Every Figma screen, captured from the product for side-by-side comparison, is in
 
 | Branch | What it is |
 |---|---|
-| `main` | Real creator landing page and real Supabase auth (deployed above) |
-| `preview` | The same screens with the lo-fi landing page exactly as in Figma, and mocked auth |
+| `main` | Real creator landing page and real Supabase auth: [real link](https://creators-app-booking-flow.vercel.app) |
+| `preview` | The same screens with the lo-fi landing page exactly as in Figma, and mocked auth: [dummy link](https://creators-app-booking-flo-git-7682a3-nikhilkumarjain09s-projects.vercel.app/) |
 
 ## Run locally
 
