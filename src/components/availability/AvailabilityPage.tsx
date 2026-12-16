@@ -137,10 +137,10 @@ export function AvailabilityPage() {
       </div>
 
       {tab === "availability" ? (
-        <div className="mt-5 grid grid-cols-[minmax(0,1fr)_300px] items-start gap-5 min-[1400px]:grid-cols-[minmax(0,1fr)_360px] min-[1400px]:gap-6">
+        <div className="mt-5 grid grid-cols-1 items-start gap-5 min-[1200px]:grid-cols-[minmax(0,1fr)_300px] min-[1400px]:grid-cols-[minmax(0,1fr)_360px] min-[1400px]:gap-6">
           <WeeklyHours week={week} onChange={setWeek} />
 
-          <div className="space-y-4">
+          <div className="grid grid-cols-2 items-start gap-4 min-[1200px]:block min-[1200px]:space-y-4">
             {/* Unavailable days */}
             <section className="rounded-[14px] border border-line p-4">
               <h2 className="text-[14px] font-semibold text-ink">Unavailable days</h2>
