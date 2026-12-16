@@ -1,8 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { AlertCircle, ArrowLeft, Eye, EyeOff } from "lucide-react";
-import { cn } from "@/components/ui";
+import Link from "next/link";
+import { AlertCircle, ArrowLeft, Eye, EyeOff, X } from "lucide-react";
+import { Tooltip, cn } from "@/components/ui";
 
 export function AuthCard({ children, className }: { children: React.ReactNode; className?: string }) {
   return (
@@ -12,6 +13,17 @@ export function AuthCard({ children, className }: { children: React.ReactNode; c
         className,
       )}
     >
+      <div className="absolute right-4 top-4 z-10">
+        <Tooltip label="Close">
+          <Link
+            href="/"
+            aria-label="Close"
+            className="grid size-8 place-items-center rounded-lg text-muted transition-colors hover:bg-soft hover:text-ink"
+          >
+            <X className="size-[18px]" />
+          </Link>
+        </Tooltip>
+      </div>
       {children}
     </div>
   );
