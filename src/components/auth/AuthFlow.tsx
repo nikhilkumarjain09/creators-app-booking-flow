@@ -173,7 +173,7 @@ function SignInStep({
     if (mode === "email") {
       const v = email.trim();
       if (!EMAIL_RE.test(v)) {
-        setError("Please enter a valid email address — e.g. name@example.com");
+        setError("Please enter a valid email address.");
         return;
       }
       setLoading(true);

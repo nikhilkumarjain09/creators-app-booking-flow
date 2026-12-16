@@ -264,8 +264,8 @@ function RequestCard({
         </div>
         <div className="flex flex-col items-end gap-1.5">
           <span className="text-[15px] font-semibold text-ink">{inr(r.price)}</span>
-          <span className="flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
-            <Clock className="size-3" /> {r.respondIn}
+          <span className="flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium bg-warn-soft text-warn">
+            <Clock className="size-3.5" strokeWidth={2} /> {r.respondIn}
           </span>
         </div>
       </div>
@@ -341,8 +341,8 @@ function UpcomingList({ upcoming, onCancel }: { upcoming: UpcomingCall[]; onCanc
               </span>
             ) : callPhase === "soon" ? (
               <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 rounded-full bg-success-soft px-2.5 py-1 text-[12px] font-medium text-success">
-                  <Clock className="size-3" /> Starts in 8 min
+                <span className="flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium bg-success-soft text-success">
+                  <Clock className="size-3.5" strokeWidth={2} /> Starts in 8 min
                 </span>
                 <Button size="sm" onClick={() => toast("Opening the call lobby…", "dark")}>
                   <Video className="size-3.5" /> Join
@@ -350,7 +350,7 @@ function UpcomingList({ upcoming, onCancel }: { upcoming: UpcomingCall[]; onCanc
               </div>
             ) : (
               <div className="flex items-center gap-2">
-                <span className="flex items-center gap-1.5 rounded-full bg-danger-soft px-2.5 py-1 text-[12px] font-medium text-danger">
+                <span className="flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium bg-danger-soft text-danger">
                   <span className="size-1.5 rounded-full bg-danger" /> Live
                 </span>
                 <Button variant="danger" size="sm" onClick={() => toast("Joining your call with Kabir…", "dark")}>
@@ -534,8 +534,8 @@ function BrandRequests() {
               </div>
               <div className="flex flex-col items-end gap-1.5">
                 <span className="text-[15px] font-semibold text-ink">{b.budget}</span>
-                <span className="flex items-center gap-1 rounded-full bg-warn-soft px-2 py-0.5 text-[11px] font-medium text-warn">
-                  <Clock className="size-3" /> {b.respondIn}
+                <span className="flex h-[26px] items-center gap-1.5 rounded-full px-2.5 text-[12px] font-medium bg-warn-soft text-warn">
+                  <Clock className="size-3.5" strokeWidth={2} /> {b.respondIn}
                 </span>
               </div>
             </div>
