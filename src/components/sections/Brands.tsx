@@ -477,7 +477,7 @@ function RequestCard({
           <span className="font-medium text-ink">AI summary · </span>
           {r.summary}
         </p>
-        <Tooltip label="How well this brief matches your audience">
+        <Tooltip label="How well this brief matches your audience" align="end">
           <span
             className={cn(
               "h-fit shrink-0 whitespace-nowrap rounded-full px-2 py-0.5 text-[11px] font-semibold",
