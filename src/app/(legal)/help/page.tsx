@@ -13,7 +13,7 @@ const FAQ: FaqGroup[] = [
       },
       {
         q: "Does it cost anything to start?",
-        a: "No. The Free plan has no monthly fee; we keep 10% of each sale. Pro is ₹499/month and lowers the fee to 5%.",
+        a: "No. The Free plan has no monthly fee and no transaction fees. Pro is ₹499/month and adds the AI brand agent, a custom domain and priority support.",
       },
       {
         q: "Can I use my own domain?",

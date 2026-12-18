@@ -413,7 +413,7 @@ const PLANS = [
     name: "Free",
     price: "₹0",
     period: "/month",
-    fee: "10% per transaction",
+    fee: "Free forever · no transaction fees",
     blurb: "Everything you need to start earning.",
     features: [
       "Creator page & link in bio",
@@ -427,8 +427,8 @@ const PLANS = [
     name: "Pro",
     price: "₹499",
     period: "/month",
-    fee: "5% per transaction",
-    blurb: "For creators earning ₹10K+ a month.",
+    fee: "Billed monthly · cancel anytime",
+    blurb: "For creators ready to grow and work with brands.",
     features: [
       "Everything in Free",
       "AI agent for brand inquiries",
@@ -452,7 +452,7 @@ function Pricing({ Cta }: { Cta: typeof Link | "span" }) {
         Free to start. Pay only when you earn.
       </h2>
       <p className="mt-3 text-[15px] text-muted">
-        No setup costs, no lock-in. Upgrade when the fee savings beat the plan.
+        No setup costs, no transaction fees, no lock-in. Upgrade when you want more.
       </p>
       <div className="mx-auto mt-10 grid max-w-[760px] grid-cols-2 gap-5 text-left">
         {PLANS.map((p) => (
@@ -473,7 +473,7 @@ function Pricing({ Cta }: { Cta: typeof Link | "span" }) {
               </span>
               <span className="text-[14px] text-muted">{p.period}</span>
             </p>
-            <p className="mt-1 text-[13px] font-medium text-ink-2">+ {p.fee}</p>
+            <p className="mt-1 text-[13px] font-medium text-ink-2">{p.fee}</p>
             <ul className="mt-5 flex-1 space-y-2.5 border-t border-line pt-5">
               {p.features.map((f) => (
                 <li

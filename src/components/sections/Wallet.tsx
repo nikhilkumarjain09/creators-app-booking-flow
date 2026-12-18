@@ -45,7 +45,7 @@ type Txn = {
   time: string; // 4:42 PM
   thisMonth: boolean;
   gross: number;
-  feeRate: number; // 0.1 = 10%
+  feeRate: number; // payment-gateway processing, e.g. 0.02 = 2% (no platform fee)
   status: Status;
 };
 
@@ -60,20 +60,20 @@ const INITIAL_AVAILABLE = 52_340;
 const LAST_MONTH_NET = 1_08_450;
 
 const INITIAL_TXNS: Txn[] = [
-  { id: "TXN-8F21K4", kind: "earning", source: "call", icon: "video", title: "Video call · Kabir Singh", sub: "30 min · 1:1 call", date: "Dec 15, 2026", time: "4:42 PM", thisMonth: true, gross: 1500, feeRate: 0.1, status: "Completed" },
-  { id: "TXN-7Q90LM", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · Lenskart", sub: "Ambassador · milestone 1 of 2", date: "Dec 14, 2026", time: "11:05 AM", thisMonth: true, gross: 40_000, feeRate: 0.05, status: "Pending" },
-  { id: "TXN-7M33CA", kind: "earning", source: "call", icon: "voice", title: "Voice call · Ananya Rao", sub: "15 min · 1:1 call", date: "Dec 13, 2026", time: "6:20 PM", thisMonth: true, gross: 800, feeRate: 0.1, status: "Completed" },
+  { id: "TXN-8F21K4", kind: "earning", source: "call", icon: "video", title: "Video call · Kabir Singh", sub: "30 min · 1:1 call", date: "Dec 15, 2026", time: "4:42 PM", thisMonth: true, gross: 1500, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-7Q90LM", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · Lenskart", sub: "Ambassador · milestone 1 of 2", date: "Dec 14, 2026", time: "11:05 AM", thisMonth: true, gross: 40_000, feeRate: 0.02, status: "Pending" },
+  { id: "TXN-7M33CA", kind: "earning", source: "call", icon: "voice", title: "Voice call · Ananya Rao", sub: "15 min · 1:1 call", date: "Dec 13, 2026", time: "6:20 PM", thisMonth: true, gross: 800, feeRate: 0.02, status: "Completed" },
   { id: "WDL-5B12XP", kind: "withdrawal", icon: "bank", title: "Withdrawal", sub: "To HDFC •••• 4821", date: "Dec 12, 2026", time: "9:30 AM", thisMonth: true, gross: 25_000, feeRate: 0, status: "Completed" },
-  { id: "TXN-6T48RE", kind: "earning", source: "membership", icon: "membership", title: "Inner Circle · renewals", sub: "38 members × ₹499", date: "Dec 10, 2026", time: "12:00 AM", thisMonth: true, gross: 18_962, feeRate: 0.1, status: "Completed" },
-  { id: "TXN-6K02WN", kind: "earning", source: "call", icon: "video", title: "Video call · Meera Iyer", sub: "30 min · 1:1 call", date: "Dec 9, 2026", time: "12:35 PM", thisMonth: true, gross: 1500, feeRate: 0.1, status: "Completed" },
-  { id: "TXN-5Z71HD", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · Zomato", sub: "Diwali campaign · 2 Reels + 1 Story", date: "Dec 8, 2026", time: "3:15 PM", thisMonth: true, gross: 60_000, feeRate: 0.05, status: "Completed" },
-  { id: "TXN-5D19PQ", kind: "earning", source: "call", icon: "video", title: "Video call · Priya Sharma", sub: "30 min · 1:1 call", date: "Dec 6, 2026", time: "4:30 PM", thisMonth: true, gross: 1500, feeRate: 0.1, status: "Completed" },
+  { id: "TXN-6T48RE", kind: "earning", source: "membership", icon: "membership", title: "Inner Circle · renewals", sub: "38 members × ₹499", date: "Dec 10, 2026", time: "12:00 AM", thisMonth: true, gross: 18_962, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-6K02WN", kind: "earning", source: "call", icon: "video", title: "Video call · Meera Iyer", sub: "30 min · 1:1 call", date: "Dec 9, 2026", time: "12:35 PM", thisMonth: true, gross: 1500, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-5Z71HD", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · Zomato", sub: "Diwali campaign · 2 Reels + 1 Story", date: "Dec 8, 2026", time: "3:15 PM", thisMonth: true, gross: 60_000, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-5D19PQ", kind: "earning", source: "call", icon: "video", title: "Video call · Priya Sharma", sub: "30 min · 1:1 call", date: "Dec 6, 2026", time: "4:30 PM", thisMonth: true, gross: 1500, feeRate: 0.02, status: "Completed" },
   { id: "WDL-4H66TR", kind: "withdrawal", icon: "bank", title: "Withdrawal", sub: "To HDFC •••• 4821", date: "Dec 5, 2026", time: "10:12 AM", thisMonth: true, gross: 40_000, feeRate: 0, status: "Completed" },
-  { id: "TXN-4C85VB", kind: "earning", source: "call", icon: "voice", title: "Voice call · Rohan Mehta", sub: "15 min · 1:1 call", date: "Dec 3, 2026", time: "11:15 AM", thisMonth: true, gross: 800, feeRate: 0.1, status: "Completed" },
-  { id: "TXN-3S40JK", kind: "earning", source: "membership", icon: "membership", title: "Inner Circle · new members", sub: "12 members × ₹499", date: "Dec 2, 2026", time: "8:48 PM", thisMonth: true, gross: 5_988, feeRate: 0.1, status: "Completed" },
-  { id: "TXN-3A07FG", kind: "earning", source: "call", icon: "video", title: "Video call · Arjun Nair", sub: "30 min · 1:1 call", date: "Dec 1, 2026", time: "7:00 PM", thisMonth: true, gross: 1500, feeRate: 0.1, status: "Completed" },
+  { id: "TXN-4C85VB", kind: "earning", source: "call", icon: "voice", title: "Voice call · Rohan Mehta", sub: "15 min · 1:1 call", date: "Dec 3, 2026", time: "11:15 AM", thisMonth: true, gross: 800, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-3S40JK", kind: "earning", source: "membership", icon: "membership", title: "Inner Circle · new members", sub: "12 members × ₹499", date: "Dec 2, 2026", time: "8:48 PM", thisMonth: true, gross: 5_988, feeRate: 0.02, status: "Completed" },
+  { id: "TXN-3A07FG", kind: "earning", source: "call", icon: "video", title: "Video call · Arjun Nair", sub: "30 min · 1:1 call", date: "Dec 1, 2026", time: "7:00 PM", thisMonth: true, gross: 1500, feeRate: 0.02, status: "Completed" },
   { id: "WDL-2P58ZS", kind: "withdrawal", icon: "bank", title: "Withdrawal", sub: "To HDFC •••• 4821", date: "Nov 30, 2026", time: "9:02 AM", thisMonth: false, gross: 30_000, feeRate: 0, status: "Completed" },
-  { id: "TXN-2L93ED", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · boAt", sub: "Product launch · 1 Reel", date: "Nov 28, 2026", time: "2:40 PM", thisMonth: false, gross: 35_000, feeRate: 0.05, status: "Completed" },
+  { id: "TXN-2L93ED", kind: "earning", source: "brand", icon: "brand", title: "Brand deal · boAt", sub: "Product launch · 1 Reel", date: "Nov 28, 2026", time: "2:40 PM", thisMonth: false, gross: 35_000, feeRate: 0.02, status: "Completed" },
 ];
 
 const SOURCES: { key: Source; label: string; icon: typeof Video; color: string }[] = [
@@ -264,7 +264,7 @@ export function WalletPage() {
           <div className="flex items-start justify-between gap-3">
             <div>
               <h2 className="text-[15px] font-semibold text-ink">Earnings this month</h2>
-              <p className="mt-0.5 text-[13px] text-muted">December 2026 · after platform fees</p>
+              <p className="mt-0.5 text-[13px] text-muted">December 2026 · after payment processing</p>
             </div>
             <div className="text-right">
               <p className="text-[22px] font-semibold leading-7 tracking-[-0.01em] tabular-nums text-ink">{inr(breakdown.total)}</p>
@@ -450,7 +450,7 @@ export function WalletPage() {
 
             <ul className="mt-5 space-y-2.5 border-t border-line pt-4 text-[12px] leading-[18px] text-muted">
               <li className="flex gap-2">
-                <Receipt className="mt-[2px] size-3.5 shrink-0" /> Platform fee: 10% on calls &amp; memberships, 5% on brand deals.
+                <Receipt className="mt-[2px] size-3.5 shrink-0" /> No platform fee. The payment gateway charges 2% to process each payment.
               </li>
               <li className="flex gap-2">
                 <ShieldCheck className="mt-[2px] size-3.5 shrink-0" /> Withdrawals are free and usually arrive in 1–2 business days.
@@ -498,7 +498,7 @@ function TxnPanel({ t, bank, onClose }: { t: Txn; bank: Bank; onClose: () => voi
     ["Date", `${t.date} · ${t.time} IST`],
     ["Type", out ? "Withdrawal" : SOURCES.find((s) => s.key === t.source)?.label.replace(/s$/, "")],
     [out ? "Amount" : "Gross amount", inr(t.gross)],
-    [out ? "Transfer fee" : `Platform fee (${Math.round(t.feeRate * 100)}%)`, fee(t) ? `−${inr(fee(t))}` : "Free"],
+    [out ? "Transfer fee" : `Payment processing (${Math.round(t.feeRate * 100)}%)`, fee(t) ? `−${inr(fee(t))}` : "Free"],
   ];
 
   return (

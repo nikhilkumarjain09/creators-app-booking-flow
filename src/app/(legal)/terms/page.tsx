@@ -26,7 +26,7 @@ export default function TermsPage() {
         {
           heading: "Fees and payouts",
           body: [
-            "On the Free plan we keep 10% of each transaction; on Pro (₹499/month) we keep 5%. Payment processing is included.",
+            "The Free plan has no monthly fee and no transaction fees. Pro costs ₹499/month and can be cancelled anytime. Payment processing is included.",
             "Payouts reach your linked bank account within 2 working days of a completed call or membership charge.",
           ],
         },
