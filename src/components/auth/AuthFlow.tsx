@@ -517,7 +517,7 @@ function CreateStep({
           <PasswordInput
             autoFocus
             autoComplete="new-password"
-            placeholder="Create password"
+            placeholder="Create a password"
             value={pw}
             error={!!error}
             onChange={(e) => {
@@ -528,8 +528,8 @@ function CreateStep({
           {error ? (
             <FieldError>{error}</FieldError>
           ) : (
-            <p className="mt-2 text-[13px] text-muted">
-              Use 8+ characters with a number or symbol.
+            <p className="mt-2 text-[12px] text-muted">
+              Use 8+ characters with a mix of letters, numbers &amp; symbols.
             </p>
           )}
         </div>

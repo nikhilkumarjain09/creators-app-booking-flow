@@ -47,7 +47,7 @@ const NAV = [
 export function LandingPage({ interactive = true }: { interactive?: boolean }) {
   const Cta = interactive ? Link : "span";
   const btn =
-    "inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[14px] font-medium transition-colors";
+    "inline-flex h-10 items-center justify-center rounded-[4px] px-4 text-[14px] font-medium transition-colors";
 
   return (
     <div className="min-h-screen bg-white">
@@ -80,13 +80,13 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
           <div className="flex items-center gap-2.5">
             <Cta
               href="/login"
-              className={`${btn} border border-line bg-white text-ink hover:bg-soft`}
+              className={`${btn} border border-[#bdbdbd] bg-white text-[#4d4d4d] hover:bg-soft`}
             >
               Sign in
             </Cta>
             <Cta
               href="/login"
-              className={`${btn} border border-ink bg-ink text-white hover:bg-ink-2`}
+              className={`${btn} border border-[#4d4d4d] bg-[#4d4d4d] text-white hover:bg-[#3d3d3d]`}
             >
               Join as creator
             </Cta>
@@ -111,13 +111,13 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
         <div className="mt-8 flex items-center justify-center gap-3">
           <Cta
             href="/login"
-            className={`${btn} h-11 gap-2 bg-ink px-5 text-white hover:bg-ink-2`}
+            className={`${btn} h-11 gap-2 px-5 bg-[#4d4d4d] text-white hover:bg-[#3d3d3d]`}
           >
             Start for free <ArrowRight className="size-4" />
           </Cta>
           <Cta
             href="/creator/maya"
-            className={`${btn} h-11 border border-line px-5 text-ink hover:bg-soft`}
+            className={`${btn} h-11 px-5 border border-[#bdbdbd] bg-white text-[#4d4d4d] hover:bg-soft`}
           >
             See a creator page
           </Cta>
@@ -489,8 +489,8 @@ function Pricing({ Cta }: { Cta: typeof Link | "span" }) {
               href="/login"
               className={`mt-6 inline-flex h-10 items-center justify-center rounded-[10px] px-4 text-[14px] font-medium transition-colors ${
                 p.featured
-                  ? "bg-ink text-white hover:bg-ink-2"
-                  : "border border-line text-ink hover:bg-soft"
+                  ? "bg-[#4d4d4d] text-white hover:bg-[#3d3d3d]"
+                  : "border border-[#bdbdbd] bg-white text-[#4d4d4d] hover:bg-soft"
               }`}
             >
               {p.featured ? "Start with Pro" : "Start for free"}

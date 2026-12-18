@@ -13,7 +13,7 @@ export const DEMO = {
   existingEmails: ["aanya@example.com", "demo@creators.app"],
   password: "password123",
   otp: "123456",
-  takenUsernames: ["maya", "admin", "creators", "aisha", "support"],
+  takenUsernames: ["aanya", "maya", "admin", "creators", "aisha", "support"],
 };
 
 export type Result<T = void> = { ok: true; data: T } | { ok: false; error: string };

@@ -113,7 +113,13 @@ export function AvailabilityPage() {
             </select>
             <ChevronDown className="pointer-events-none absolute right-2.5 size-3.5 text-muted" />
           </label>
-          <Button onClick={save} disabled={!dirty} loading={saving} className="min-w-[148px]">
+          {/* Figma C40: "Saving…" on slate, no spinner */}
+          <Button
+            onClick={save}
+            disabled={!dirty && !saving}
+            aria-busy={saving || undefined}
+            className={saving ? "pointer-events-none bg-[#353241] hover:bg-[#353241]" : undefined}
+          >
             {saving ? "Saving…" : "Save availability"}
           </Button>
         </div>

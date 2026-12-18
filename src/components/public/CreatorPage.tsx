@@ -208,7 +208,7 @@ function Field({
       />
       {error && (
         <span className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-          <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> {error}
+          <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} /> {error}
         </span>
       )}
     </label>
@@ -373,7 +373,7 @@ function BookingModal({ creator, initial, onClose }: { creator: PublicCreator; i
           </div>
           {slotError && (
             <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-              <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> Pick a time to continue
+              <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} /> Pick a time to continue
             </p>
           )}
 

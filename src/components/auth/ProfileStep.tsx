@@ -19,6 +19,7 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
   const [avatar, setAvatar] = useState<string | null>(null);
   const [fileError, setFileError] = useState<string | null>(null);
   const [usernameError, setUsernameError] = useState<string | null>(null);
+  const [suggestions, setSuggestions] = useState<string[]>([]);
   const [cropSrc, setCropSrc] = useState<string | null>(null);
   const [uploadFailed, setUploadFailed] = useState<File | null>(null);
   const [loading, setLoading] = useState(false);
@@ -79,7 +80,7 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
             e.preventDefault();
             setSaveError(null);
             if (!avatar) {
-              setFileError("Add a profile photo so fans can recognise you.");
+              setFileError("A profile photo is required");
               return;
             }
             if (slug.length < 2) {
@@ -91,8 +92,8 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
             if (!res.ok) {
               setLoading(false);
               if ("field" in res) {
-                const alt = first.trim().toLowerCase().replace(/[^a-z0-9]/g, "") || "creator";
-                setUsernameError(`@${slug} is already taken. Try ${slug}.${alt} or ${slug}${new Date().getFullYear() % 100}.`);
+                setUsernameError("This username is already taken.");
+              setSuggestions(usernameIdeas(slug, last));
               } else setSaveError(res.error);
               return;
             }
@@ -109,30 +110,39 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
               aria-label="Upload profile photo"
               className={cn(
                 "relative size-[84px] rounded-full cursor-pointer",
-                fileError ? "ring-2 ring-danger ring-offset-2" : "",
+                fileError ? "ring-2 ring-danger" : "",
               )}
             >
               {avatar ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img src={avatar} alt="Profile" className="size-full rounded-full object-cover" />
               ) : (
-                <span className={cn("grid size-full place-items-center rounded-full", fileError ? "bg-danger-soft" : "bg-[#e4e4e7]")}>
-                  <svg viewBox="0 0 24 24" className={cn("size-9", fileError ? "text-danger/60" : "text-[#a1a1aa]")} fill="currentColor">
-                    <circle cx="12" cy="8.5" r="4" />
-                    <path d="M4 20c.6-4 3.9-6.5 8-6.5s7.4 2.5 8 6.5z" />
+                <span className={cn("grid size-full place-items-center rounded-full", "bg-[#d9d9d9]")}>
+                  {/* Figma: outline person (round head + closed rounded body) */}
+                  <svg
+                    viewBox="0 0 24 24"
+                    className={cn("size-[34px]", "text-[#808080]")}
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth={2.2}
+                    strokeLinejoin="round"
+                    aria-hidden
+                  >
+                    <circle cx="12" cy="7.6" r="3.6" />
+                    <path d="M5.2 20v-1.4a5 5 0 0 1 5-5h3.6a5 5 0 0 1 5 5V20z" />
                   </svg>
                 </span>
               )}
-              <span className="absolute bottom-0 right-0 grid size-6 place-items-center rounded-full border-2 border-white bg-ink text-white">
-                <Plus className="size-3" strokeWidth={3} />
+              <span className="absolute bottom-0 right-0 grid size-[22px] place-items-center rounded-full bg-[#353241] text-white">
+                <Plus className="size-3" strokeWidth={3.5} />
               </span>
             </button>
             <button type="button" onClick={pickFile} className="mt-2.5 text-[13px] font-medium text-ink-2 underline underline-offset-2 hover:text-ink cursor-pointer">
               {avatar ? "Replace Photo" : "Upload Photo"}
             </button>
             {fileError && (
-              <p className="mt-2 flex items-center gap-1.5 text-center text-[13px] text-danger">
-                <AlertTriangle className="size-4 shrink-0 text-ink-2" strokeWidth={1.75} />
+              <p className="mt-2 flex items-center gap-1.5 text-center text-[12px] text-danger-ink">
+                <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} />
                 {fileError}
               </p>
             )}
@@ -176,16 +186,42 @@ export function ProfileStep({ email, onDone }: { email: string; onDone: () => vo
               onChange={(e) => {
                 setUsername(e.target.value.replace(/[^a-zA-Z0-9._]/g, "").slice(0, 30));
                 setUsernameError(null);
+                setSuggestions([]);
               }}
             />
             {usernameError ? (
-              <FieldError>{usernameError}</FieldError>
+              <>
+                <p className="mt-2 flex items-center gap-1.5 text-[12px] text-danger-ink">
+                  <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} />
+                  {usernameError}
+                </p>
+                {suggestions.length > 0 && (
+                  <div className="mt-2 flex flex-wrap items-center gap-1.5">
+                    <span className="text-[12px] text-muted">Try:</span>
+                    {suggestions.map((s) => (
+                      <button
+                        key={s}
+                        type="button"
+                        onClick={() => {
+                          setUsername(s);
+                          setUsernameError(null);
+                          setSuggestions([]);
+                        }}
+                        className="rounded-full bg-[#f1f0ec] px-2.5 py-1 text-[12px] text-ink-2 transition-colors hover:bg-[#e7e5df] cursor-pointer"
+                      >
+                        {s}
+                      </button>
+                    ))}
+                  </div>
+                )}
+                <p className="mt-3 text-center text-[13px] text-muted">creators.app/{slug || "username"}</p>
+              </>
             ) : (
               <p className="mt-3 text-center text-[13px] text-muted">creators.app/{slug || "username"}</p>
             )}
           </div>
 
-          <Button type="submit" variant="brand" size="lg" className="mt-5 w-full" disabled={!complete} loading={loading}>
+          <Button type="submit" size="lg" className="mt-5 w-full" disabled={!complete} loading={loading}>
             Continue
           </Button>
           {saveError && <FieldError>{saveError}</FieldError>}
@@ -375,4 +411,10 @@ function UploadFailedModal({ onCancel, onRetry }: { onCancel: () => void; onRetr
       </div>
     </div>
   );
+}
+
+/** Free alternatives shown under "This username is already taken." (Figma: aanya.kapoor · aanya_k · itsaanya) */
+function usernameIdeas(slug: string, last: string) {
+  const l = last.trim().toLowerCase().replace(/[^a-z0-9]/g, "");
+  return [l ? `${slug}.${l}` : `${slug}.creator`, l ? `${slug}_${l[0]}` : `${slug}_1`, `its${slug}`];
 }
