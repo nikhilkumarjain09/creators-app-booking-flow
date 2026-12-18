@@ -390,7 +390,7 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
           <PasswordInput
             autoFocus
             autoComplete="new-password"
-            placeholder="Create password"
+            placeholder="Create a password"
             value={pw}
             error={error}
             onChange={(e) => {
@@ -401,7 +401,7 @@ function CreateStep({ email, onBack, onSuccess }: { email: string; onBack: () =>
           {error ? (
             <FieldError>Password is too weak. Use at least 8 characters with a number or symbol.</FieldError>
           ) : (
-            <p className="mt-2 text-[13px] text-muted">Use 8+ characters with a number or symbol.</p>
+            <p className="mt-2 text-[12px] text-muted">Use 8+ characters with a mix of letters, numbers &amp; symbols.</p>
           )}
         </div>
 

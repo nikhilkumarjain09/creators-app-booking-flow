@@ -623,7 +623,7 @@ function InviteModal({ invites, onClose }: { invites: string[]; onClose: () => v
         </label>
         {error && (
           <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-            <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> {error}
+            <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} /> {error}
           </p>
         )}
         <div className="mt-6 flex justify-end gap-2">

@@ -3,23 +3,33 @@
 import { useEffect, useRef, useState } from "react";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  BarChart3,
   BookOpen,
-  CalendarClock,
+  ChartNoAxesColumnIncreasing,
   ChevronRight,
   ChevronsUpDown,
-  Gem,
   Globe,
-  Home,
+  Handshake,
+  House,
+  Images,
   LogOut,
-  MessageSquare,
-  CalendarRange,
-  Wallet,
+  MessageCircleMore,
+  WalletMinimal,
   Zap,
 } from "lucide-react";
 import { Avatar, Button, Modal, cn } from "@/components/ui";
 import { useAppState } from "@/lib/store";
 import { useDashboard } from "./DashboardContext";
+
+/** Figma "Bookings" icon: calendar with the date "12" on it */
+function CalendarDate({ className, strokeWidth = 2 }: { className?: string; strokeWidth?: number }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth={strokeWidth} strokeLinecap="round" strokeLinejoin="round" className={className} aria-hidden>
+      <rect x="3" y="4.5" width="18" height="16.5" rx="2.5" />
+      <path d="M3 9.5h18M8 2.75v3.5M16 2.75v3.5" />
+      <text x="12" y="18.6" textAnchor="middle" fontSize="7.4" fontWeight="600" fill="currentColor" stroke="none" fontFamily="inherit">12</text>
+    </svg>
+  );
+}
 
 type NavItem = { href: string; label: string; icon: React.ComponentType<{ className?: string; strokeWidth?: number }>; badge?: number };
 
@@ -27,24 +37,24 @@ const SECTIONS: { label: string; items: NavItem[] }[] = [
   {
     label: "Overview",
     items: [
-      { href: "/home", label: "Home", icon: Home },
-      { href: "/bookings", label: "Bookings", icon: CalendarRange },
-      { href: "/messages", label: "Messages", icon: MessageSquare },
-      { href: "/analytics", label: "Analytics", icon: BarChart3 },
+      { href: "/home", label: "Home", icon: House },
+      { href: "/bookings", label: "Bookings", icon: CalendarDate },
+      { href: "/messages", label: "Messages", icon: MessageCircleMore },
+      { href: "/analytics", label: "Analytics", icon: ChartNoAxesColumnIncreasing },
     ],
   },
   {
     label: "Main",
     items: [
-      { href: "/brands", label: "Brands & Work", icon: Gem, badge: 3 },
+      { href: "/brands", label: "Brands & Work", icon: Handshake, badge: 3 },
       { href: "/dm-automation", label: "DM Automation", icon: Zap },
-      { href: "/scheduling", label: "Scheduling Posts", icon: CalendarClock },
+      { href: "/scheduling", label: "Scheduling Posts", icon: Images },
     ],
   },
   {
     label: "More",
     items: [
-      { href: "/wallet", label: "Wallet & Earnings", icon: Wallet },
+      { href: "/wallet", label: "Wallet & Earnings", icon: WalletMinimal },
       { href: "/learn", label: "Learn & Earn", icon: BookOpen },
     ],
   },
@@ -57,7 +67,7 @@ export function Sidebar() {
   const fullName = `${profile.firstName} ${profile.lastName}`.trim() || "Creator";
 
   return (
-    <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-line bg-[#f9f9fa] px-4 pb-5 pt-6 min-[1280px]:w-[272px] min-[1280px]:px-5">
+    <aside className="sticky top-0 flex h-screen w-[232px] shrink-0 flex-col border-r border-line bg-[#f5f6f9] px-4 pb-5 pt-6 min-[1280px]:w-[272px] min-[1280px]:px-5">
       <button onClick={() => navigate("/home")} className="flex items-center gap-2.5 px-1 cursor-pointer">
         <span className="size-6 rounded-[6px] bg-ink" />
         <span className="text-[16px] font-semibold tracking-[-0.01em] text-ink">Creators.app</span>

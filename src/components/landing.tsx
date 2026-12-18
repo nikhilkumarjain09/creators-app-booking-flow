@@ -7,7 +7,7 @@ import { ImageIcon } from "lucide-react";
  */
 export function LandingPage({ interactive = true }: { interactive?: boolean }) {
   // Sign in / Join as creator share one size and shape so the pair matches (same as main).
-  const btn = "inline-flex h-10 items-center justify-center rounded-[10px] border px-4 text-[14px] font-medium transition-colors";
+  const btn = "inline-flex h-10 items-center justify-center rounded-[4px] border px-4 text-[14px] font-medium transition-colors";
   return (
     <div className="min-h-screen bg-white">
       {/* Pinned header: stays visible while the page scrolls */}
@@ -24,17 +24,17 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
         <div className="flex items-center gap-3">
           {interactive ? (
             <>
-              <Link href="/login" className={`${btn} border-line bg-white text-ink hover:bg-soft`}>
+              <Link href="/login" className={`${btn} border-[#bdbdbd] bg-white text-[#4d4d4d] hover:bg-soft`}>
                 Sign in
               </Link>
-              <Link href="/login" className={`${btn} border-ink bg-ink text-white hover:bg-ink-2`}>
+              <Link href="/login" className={`${btn} border-[#4d4d4d] bg-[#4d4d4d] text-white hover:bg-[#3d3d3d]`}>
                 Join as creator
               </Link>
             </>
           ) : (
             <>
-              <span className={`${btn} border-line bg-white text-ink`}>Sign in</span>
-              <span className={`${btn} border-ink bg-ink text-white`}>Join as creator</span>
+              <span className={`${btn} border-[#bdbdbd] bg-white text-[#4d4d4d]`}>Sign in</span>
+              <span className={`${btn} border-[#4d4d4d] bg-[#4d4d4d] text-white`}>Join as creator</span>
             </>
           )}
         </div>
@@ -52,13 +52,13 @@ export function LandingPage({ interactive = true }: { interactive?: boolean }) {
         </p>
         <div className="mt-7 flex items-center justify-center gap-3">
           {interactive ? (
-            <Link href="/login" className="rounded-lg bg-ink px-4 py-2.5 text-[13px] font-medium text-white hover:bg-ink-2">
-              Get started
+            <Link href="/login" className={`${btn} px-5 border-[#4d4d4d] bg-[#4d4d4d] text-white hover:bg-[#3d3d3d]`}>
+              Get Started
             </Link>
           ) : (
-            <span className="rounded-lg bg-ink px-4 py-2.5 text-[13px] font-medium text-white">Get started</span>
+            <span className={`${btn} px-5 border-[#4d4d4d] bg-[#4d4d4d] text-white`}>Get Started</span>
           )}
-          <span className="rounded-lg border border-line px-4 py-2.5 text-[13px] font-medium text-ink">Learn more</span>
+          <span className={`${btn} px-5 border-[#bdbdbd] bg-white text-[#4d4d4d]`}>Learn More</span>
         </div>
         <div className="mx-auto mt-14 grid h-[420px] max-w-[880px] place-items-center rounded-xl bg-[#ececee]">
           <span className="flex items-center gap-2 text-[12px] text-subtle">

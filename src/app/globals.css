@@ -16,6 +16,7 @@
   --color-brand-hover: #4c2fe6;
   --color-danger: #e5484d;
   --color-danger-soft: #fff1f1;
+  --color-danger-ink: #9c2226; /* Figma error message text */
   --color-success: #2e9260; /* Figma pill green */
   --color-success-soft: #eafaf0;
   --color-warn: #b06810; /* Figma pill orange */

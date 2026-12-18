@@ -384,7 +384,7 @@ const fieldState = (error?: boolean) =>
 function FieldError({ children }: { children: React.ReactNode }) {
   return (
     <p className="mt-1.5 flex items-center gap-1.5 text-[12px] text-danger">
-      <AlertTriangle className="size-3.5 shrink-0 text-ink-2" strokeWidth={1.75} /> {children}
+      <AlertTriangle className="size-3.5 shrink-0 text-danger" strokeWidth={1.75} /> {children}
     </p>
   );
 }

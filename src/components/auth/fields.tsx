@@ -38,18 +38,18 @@ export function BackButton({ onClick }: { onClick: () => void }) {
       type="button"
       onClick={onClick}
       aria-label="Back"
-      className="mb-5 -ml-1 grid size-8 place-items-center rounded-md text-ink hover:bg-soft cursor-pointer"
+      className="mb-5 -ml-1.5 grid size-8 place-items-center rounded-md text-[#5f5f69] transition-colors hover:bg-soft hover:text-ink active:bg-[#ececee] cursor-pointer"
     >
-      <ArrowLeft className="size-[18px]" />
+      <ArrowLeft className="size-4" strokeWidth={1.75} />
     </button>
   );
 }
 
 export function FieldError({ children }: { children: React.ReactNode }) {
   return (
-    <p className="mt-2.5 flex items-start gap-2 text-[14px] leading-5 text-danger">
-      {/* Figma: outline warning triangle in ink, message in red */}
-      <AlertTriangle className="mt-[1px] size-[18px] shrink-0 text-ink-2" strokeWidth={1.75} />
+    <p className="mt-2.5 flex items-start gap-2 text-[14px] leading-5 text-danger-ink">
+      {/* Figma: red outline warning triangle, message in dark red */}
+      <AlertTriangle className="mt-[1px] size-[18px] shrink-0 text-danger" strokeWidth={1.75} />
       <span>{children}</span>
     </p>
   );

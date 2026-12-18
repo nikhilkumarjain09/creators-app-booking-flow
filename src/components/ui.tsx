@@ -18,8 +18,8 @@ export function cn(...c: (string | false | null | undefined)[]) {
 type BtnVariant = "primary" | "secondary" | "ghost" | "danger" | "danger-outline" | "brand" | "social";
 
 const variants: Record<BtnVariant, string> = {
-  primary: "bg-ink text-white hover:bg-ink-2 disabled:bg-[#d4d4d8] disabled:text-white",
-  brand: "bg-brand text-white hover:bg-brand-hover disabled:bg-[#e4e4e7] disabled:text-[#a1a1aa]",
+  primary: "bg-ink text-white hover:bg-ink-2 disabled:bg-[#e6e6e8] disabled:text-[#a6a6ad]",
+  brand: "bg-brand text-white hover:bg-brand-hover disabled:bg-[#e6e6e8] disabled:text-[#a6a6ad]",
   secondary: "bg-white text-ink border border-line hover:bg-soft disabled:text-subtle",
   ghost: "text-ink hover:bg-soft",
   danger: "bg-danger text-white hover:bg-[#d73f44]",

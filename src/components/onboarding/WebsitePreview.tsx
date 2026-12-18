@@ -7,12 +7,12 @@ import {
   BadgeCheck,
   Bell,
   CalendarDays,
+  CreditCard,
   ImageIcon,
-  Link2,
+  Link,
   Lock,
   MoreHorizontal,
   Pin,
-  Ticket,
 } from "lucide-react";
 import { Avatar, Button, cn } from "@/components/ui";
 import { setState, useAppState } from "@/lib/store";
@@ -124,13 +124,13 @@ export function WebsitePreview() {
 
             <section className="space-y-4 rounded-2xl border border-line p-6 text-[14px] text-ink-2">
               <p className="flex items-center gap-3">
-                <ImageIcon className="size-4 text-muted" /> Post exclusive content for your subscribers
+                <ImageIcon className="size-4 text-ink-2" strokeWidth={1.75} /> Post exclusive content for your subscribers
               </p>
               <p className="flex items-center gap-3">
-                <Ticket className="size-4 text-muted" /> Sell memberships &amp; one-off unlocks
+                <CreditCard className="size-4 text-ink-2" strokeWidth={1.75} /> Sell memberships &amp; one-off unlocks
               </p>
               <p className="flex items-center gap-3">
-                <Link2 className="size-4 text-muted" /> Replace every other bio link with this one
+                <Link className="size-4 text-ink-2" strokeWidth={1.75} /> Replace every other bio link with this one
               </p>
             </section>
           </div>
@@ -181,7 +181,7 @@ function MiniSite({ accent, name, avatar }: { accent: string; name: string; avat
                 <circle cx="130" cy="38" r="6" fill="#1d1820" />
               </svg>
             </div>
-            <div className="-mt-8 flex flex-col items-center px-3 pb-3">
+            <div className="relative z-10 -mt-8 flex flex-col items-center px-3 pb-3">
               <span className="rounded-full p-[3px]" style={{ background: accent }}>
                 <span className="block rounded-full border-2 border-white">
                   <Avatar name={name} src={avatar} size={54} />
